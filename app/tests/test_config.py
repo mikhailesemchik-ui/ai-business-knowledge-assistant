@@ -8,12 +8,13 @@ import pytest
 from app.config import Settings, get_settings
 
 
-def test_settings_default_values():
+def test_settings_default_values(monkeypatch):
     """Test that settings have correct default values."""
-    # Set required env var
-    os.environ["OPENAI_API_KEY"] = "test-key"
+    # Clear any .env file loading to test defaults only
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
 
-    settings = Settings()
+    # Create settings without loading .env file
+    settings = Settings(_env_file=None)
 
     assert settings.openai_model == "gpt-4-turbo-preview"
     assert settings.env == "development"
