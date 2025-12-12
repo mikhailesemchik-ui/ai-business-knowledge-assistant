@@ -10,3 +10,11 @@ export {
   useDeleteDocument,
 } from "./useDocuments";
 export { useAskQuestion } from "./useQA";
+export {
+  useChatSessions,
+  useChatSession,
+  useCreateSession,
+  useAddMessage,
+  useDeleteSession,
+  useUpdateSessionTitle,
+} from "./useChat";

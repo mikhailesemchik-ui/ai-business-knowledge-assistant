@@ -5,6 +5,7 @@ from functools import lru_cache
 from app.config import get_settings
 from app.core.llm import LLMClient
 from app.core.rag import RAGPipeline
+from app.storage.chat_repo import ChatRepository
 from app.storage.repo import DocumentRepository
 from app.storage.vectorstore import VectorStoreManager
 
@@ -19,6 +20,19 @@ def get_document_repository() -> DocumentRepository:
     """
     settings = get_settings()
     repo = DocumentRepository(settings.metadata_db)
+    return repo
+
+
+@lru_cache()
+def get_chat_repository() -> ChatRepository:
+    """
+    Get chat repository instance.
+
+    Returns:
+        ChatRepository singleton
+    """
+    settings = get_settings()
+    repo = ChatRepository(settings.metadata_db)
     return repo
 
 

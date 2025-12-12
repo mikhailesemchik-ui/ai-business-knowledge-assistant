@@ -3,18 +3,39 @@ import { useNavigate } from "react-router-dom";
 import { ChatBubble, ChatInput } from "../components/chat";
 import DocumentSelector from "../components/chat/DocumentSelector";
 import type { ChatMessage } from "../components/chat";
-import { useAskQuestion, useDocuments } from "../hooks";
+import {
+  useAskQuestion,
+  useDocuments,
+  useCreateSession,
+  useChatSession,
+  useAddMessage,
+} from "../hooks";
 
 const Chat: React.FC = () => {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [showDocSelector, setShowDocSelector] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(() => {
+    // Load session ID from localStorage
+    return localStorage.getItem("current_chat_session");
+  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const askMutation = useAskQuestion();
+  const createSessionMutation = useCreateSession();
+  const addMessageMutation = useAddMessage();
   const { data: documents } = useDocuments({ skip: 0, limit: 100 });
+  const { data: sessionData, isLoading: sessionLoading } = useChatSession(currentSessionId);
+
+  // Convert backend messages to frontend format
+  const messages: ChatMessage[] = sessionData?.messages.map((msg) => ({
+    id: msg.message_id,
+    role: msg.role as "user" | "assistant",
+    content: msg.content,
+    sources: msg.sources,
+    timestamp: new Date(msg.timestamp),
+  })) || [];
 
   // Auto-select all indexed documents on mount
   useEffect(() => {
@@ -26,42 +47,59 @@ const Chat: React.FC = () => {
     }
   }, [documents]);
 
+  // Create session if none exists
+  useEffect(() => {
+    const createSessionIfNeeded = async () => {
+      if (!currentSessionId && !createSessionMutation.isPending) {
+        try {
+          const session = await createSessionMutation.mutateAsync();
+          setCurrentSessionId(session.session_id);
+          localStorage.setItem("current_chat_session", session.session_id);
+        } catch (error) {
+          console.error("Failed to create session:", error);
+        }
+      }
+    };
+    createSessionIfNeeded();
+  }, [currentSessionId, createSessionMutation]);
+
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  const handleNewChat = async () => {
+    try {
+      const session = await createSessionMutation.mutateAsync();
+      setCurrentSessionId(session.session_id);
+      localStorage.setItem("current_chat_session", session.session_id);
+    } catch (error) {
+      alert(`Failed to create new chat: ${(error as Error).message}`);
+    }
+  };
+
   const handleSendMessage = async () => {
-    if (!inputValue.trim() || askMutation.isPending) return;
+    if (!inputValue.trim() || askMutation.isPending || !currentSessionId) return;
 
     const question = inputValue.trim();
     setInputValue("");
 
-    // Add user message
-    const userMessage: ChatMessage = {
-      id: Date.now().toString(),
-      role: "user",
-      content: question,
-      timestamp: new Date(),
-    };
-    setMessages((prev) => [...prev, userMessage]);
-
     try {
+      // Save user message to backend
+      await addMessageMutation.mutateAsync({
+        sessionId: currentSessionId,
+        message: {
+          role: "user",
+          content: question,
+        },
+      });
+
       // Get temperature from localStorage (set in Settings)
       const temperature = parseFloat(
         localStorage.getItem("qa_temperature") || "0.0"
       );
 
-      // Debug logging
-      console.log("[DEBUG] Sending question with:", {
-        question,
-        selectedDocIds,
-        doc_ids: selectedDocIds.length > 0 ? selectedDocIds : undefined,
-        top_k: 5,
-        temperature,
-      });
-
-      // Call API with selected documents
+      // Call Q&A API
       const response = await askMutation.mutateAsync({
         question,
         doc_ids: selectedDocIds.length > 0 ? selectedDocIds : undefined,
@@ -69,30 +107,47 @@ const Chat: React.FC = () => {
         temperature,
       });
 
-      // Add AI response
-      const aiMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: response.answer,
-        sources: response.sources,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiMessage]);
+      // Save AI response to backend
+      await addMessageMutation.mutateAsync({
+        sessionId: currentSessionId,
+        message: {
+          role: "assistant",
+          content: response.answer,
+          sources: response.sources,
+        },
+      });
     } catch (error) {
-      // Add error message
-      const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: `Sorry, I encountered an error: ${
-          (error as Error).message || "Unknown error"
-        }. Please try again.`,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, errorMessage]);
+      // Save error message to backend
+      try {
+        await addMessageMutation.mutateAsync({
+          sessionId: currentSessionId,
+          message: {
+            role: "assistant",
+            content: `Sorry, I encountered an error: ${
+              (error as Error).message || "Unknown error"
+            }. Please try again.`,
+          },
+        });
+      } catch (saveError) {
+        console.error("Failed to save error message:", saveError);
+      }
     }
   };
 
   const indexedCount = documents?.filter((d) => d.is_indexed).length || 0;
+
+  if (sessionLoading || (!currentSessionId && createSessionMutation.isPending)) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <span className="material-symbols-outlined text-6xl text-primary animate-spin">
+            progress_activity
+          </span>
+          <p className="mt-4 text-text-secondary">Loading chat...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[calc(100vh-2rem)] gap-6">
@@ -118,6 +173,14 @@ const Chat: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <button
+              onClick={handleNewChat}
+              disabled={createSessionMutation.isPending}
+              className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-black font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-lg">add</span>
+              New Chat
+            </button>
+            <button
               onClick={() => setShowDocSelector(!showDocSelector)}
               className="px-4 py-2 rounded-full border border-border-light dark:border-border-dark hover:border-primary text-text-main transition-colors text-sm font-medium flex items-center gap-2"
             >
@@ -125,12 +188,6 @@ const Chat: React.FC = () => {
                 {showDocSelector ? "visibility_off" : "tune"}
               </span>
               Documents ({selectedDocIds.length}/{indexedCount})
-            </button>
-            <button
-              onClick={() => setMessages([])}
-              className="px-4 py-2 rounded-full border border-border-light dark:border-border-dark hover:border-text-main text-text-secondary hover:text-text-main transition-colors text-sm font-medium"
-            >
-              Clear Chat
             </button>
           </div>
         </header>
@@ -183,7 +240,7 @@ const Chat: React.FC = () => {
                 ))}
 
                 {/* Loading indicator */}
-                {askMutation.isPending && (
+                {(askMutation.isPending || addMessageMutation.isPending) && (
                   <div className="flex gap-3 mb-6">
                     <div className="size-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-text-main text-xl animate-spin">
@@ -211,7 +268,12 @@ const Chat: React.FC = () => {
             value={inputValue}
             onChange={setInputValue}
             onSubmit={handleSendMessage}
-            disabled={askMutation.isPending || selectedDocIds.length === 0}
+            disabled={
+              askMutation.isPending ||
+              addMessageMutation.isPending ||
+              selectedDocIds.length === 0 ||
+              !currentSessionId
+            }
             placeholder={
               selectedDocIds.length === 0
                 ? "Select documents first..."

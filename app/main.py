@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.deps import get_document_repository
+from app.deps import get_chat_repository, get_document_repository
 
 # Configure logging
 logging.basicConfig(
@@ -29,9 +29,12 @@ async def lifespan(app: FastAPI):
     settings.index_dir.mkdir(parents=True, exist_ok=True)
     Path(settings.metadata_db).parent.mkdir(parents=True, exist_ok=True)
 
-    # Initialize database
-    repo = get_document_repository()
-    await repo.initialize()
+    # Initialize databases
+    doc_repo = get_document_repository()
+    await doc_repo.initialize()
+
+    chat_repo = get_chat_repository()
+    await chat_repo.initialize()
 
     logger.info("Application startup complete")
     logger.info(f"Docs directory: {settings.docs_dir}")
@@ -77,8 +80,9 @@ async def health_check():
 
 
 # Include routers
-from app.routers import docs, qa, system
+from app.routers import chat, docs, qa, system
 
 app.include_router(docs.router, prefix="/api/v1", tags=["documents"])
 app.include_router(qa.router, prefix="/api/v1", tags=["qa"])
 app.include_router(system.router, prefix="/api/v1", tags=["system"])
+app.include_router(chat.router, prefix="/api/v1", tags=["chat"])

@@ -96,3 +96,39 @@ class DocumentChunk(BaseModel):
     chunk_index: int = Field(..., ge=0)
     page_number: Optional[int] = Field(default=None)
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+# Chat Models
+class ChatSession(BaseModel):
+    """Chat session metadata."""
+
+    session_id: UUID = Field(default_factory=uuid4)
+    title: Optional[str] = Field(default=None)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    last_active: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class ChatMessage(BaseModel):
+    """Individual chat message."""
+
+    message_id: UUID = Field(default_factory=uuid4)
+    session_id: UUID
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1)
+    sources: Optional[list[SourceReference]] = Field(default=None)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class MessageCreate(BaseModel):
+    """Input for creating a message."""
+
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1)
+    sources: Optional[list[SourceReference]] = Field(default=None)
+
+
+class ChatSessionWithMessages(BaseModel):
+    """Chat session with its messages."""
+
+    session: ChatSession
+    messages: list[ChatMessage] = Field(default_factory=list)
