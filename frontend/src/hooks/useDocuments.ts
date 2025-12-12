@@ -48,3 +48,18 @@ export const useUploadDocument = () => {
     },
   });
 };
+
+/**
+ * Delete document mutation
+ */
+export const useDeleteDocument = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (docId: string) => documentsAPI.delete(docId),
+    onSuccess: () => {
+      // Invalidate documents list to refetch
+      queryClient.invalidateQueries({ queryKey: ["documents"] });
+    },
+  });
+};

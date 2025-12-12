@@ -2,7 +2,8 @@
  * Axios client with base configuration and interceptors
  */
 
-import axios, { AxiosError, AxiosInstance, AxiosResponse } from "axios";
+import axios, { AxiosError } from "axios";
+import type { AxiosInstance, AxiosResponse } from "axios";
 import { env } from "../config/env";
 import type { ApiError } from "../types/api";
 

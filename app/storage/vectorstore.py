@@ -64,8 +64,12 @@ class VectorStoreManager:
         # Generate embeddings
         embeddings = self.embeddings.embed_documents(texts)
 
-        # Generate IDs
-        ids = [f"chunk_{i}" for i in range(len(texts))]
+        # Generate unique IDs using doc_id from metadata
+        # Each chunk ID is {doc_id}_chunk_{index} to ensure uniqueness
+        ids = []
+        for i, metadata in enumerate(metadatas):
+            doc_id = metadata.get("doc_id", "unknown")
+            ids.append(f"{doc_id}_chunk_{i}")
 
         # Add to collection
         self.collection.add(

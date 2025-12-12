@@ -61,4 +61,11 @@ export const documentsAPI = {
 
     return data;
   },
+
+  /**
+   * Delete a document
+   */
+  delete: async (docId: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/docs/${docId}`);
+  },
 };

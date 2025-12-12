@@ -63,6 +63,7 @@ async def ask_question(
             question=request.question,
             doc_ids=request.doc_ids,
             top_k=request.top_k or 5,
+            temperature=request.temperature or 0.0,
         )
 
         processing_time = time.time() - start_time

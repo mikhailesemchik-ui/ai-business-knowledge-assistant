@@ -143,6 +143,7 @@ class RAGPipeline:
         question: str,
         doc_ids: Optional[list[UUID]] = None,
         top_k: int = 5,
+        temperature: float = 0.0,
     ) -> AnswerResponse:
         """
         Answer question using RAG.
@@ -151,6 +152,7 @@ class RAGPipeline:
             question: User question
             doc_ids: Optional list of document IDs to filter
             top_k: Number of chunks to retrieve
+            temperature: LLM temperature (0.0-1.0)
 
         Returns:
             AnswerResponse with answer and sources
@@ -188,7 +190,7 @@ class RAGPipeline:
         prompt = self._build_prompt(question, results)
 
         # Generate answer
-        answer = await self.llm_client.agenerate(prompt, temperature=0.0)
+        answer = await self.llm_client.agenerate(prompt, temperature=temperature)
 
         # Format sources
         sources = self._format_sources(results)

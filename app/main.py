@@ -77,7 +77,8 @@ async def health_check():
 
 
 # Include routers
-from app.routers import docs, qa
+from app.routers import docs, qa, system
 
 app.include_router(docs.router, prefix="/api/v1", tags=["documents"])
 app.include_router(qa.router, prefix="/api/v1", tags=["qa"])
+app.include_router(system.router, prefix="/api/v1", tags=["system"])

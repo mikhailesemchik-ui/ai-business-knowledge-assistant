@@ -66,6 +66,7 @@ class QuestionRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=1000)
     doc_ids: Optional[list[UUID]] = Field(default=None)
     top_k: Optional[int] = Field(default=None, gt=0, le=20)
+    temperature: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class SourceReference(BaseModel):

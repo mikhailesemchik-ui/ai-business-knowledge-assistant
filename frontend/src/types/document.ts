@@ -37,6 +37,7 @@ export interface QuestionRequest {
   question: string;
   doc_ids?: string[];
   top_k?: number;
+  temperature?: number;
 }
 
 export interface SourceReference {

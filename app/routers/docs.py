@@ -193,3 +193,140 @@ async def get_document(
         )
 
     return document
+
+
+@router.post(
+    "/{doc_id}/reindex",
+    response_model=DocumentUploadResponse,
+    summary="Re-index a document",
+    description="Re-index an existing document that failed to index or needs updating",
+)
+async def reindex_document(
+    doc_id: str,
+    repo: DocumentRepository = Depends(get_document_repository),
+    rag: RAGPipeline = Depends(get_rag_pipeline),
+):
+    """Re-index an existing document."""
+    try:
+        from uuid import UUID
+
+        doc_uuid = UUID(doc_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid document ID format",
+        )
+
+    # Get document metadata
+    document = await repo.get_by_id(doc_uuid)
+    if not document:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document {doc_id} not found",
+        )
+
+    settings = get_settings()
+    # File is stored as {uuid}.{ext}, not original filename
+    file_ext = f".{document.file_type}"
+    file_path = settings.docs_dir / f"{doc_uuid}{file_ext}"
+
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document file not found: {document.filename}",
+        )
+
+    try:
+        # Delete existing chunks from vector store
+        try:
+            await rag.delete_document(doc_uuid)
+            logger.info(f"Deleted old chunks for {doc_id}")
+        except Exception as e:
+            logger.warning(f"No existing chunks to delete: {e}")
+
+        # Re-index document
+        chunk_count = await rag.index_document(
+            doc_id=doc_uuid,
+            file_path=file_path,
+            file_type=document.file_type,
+            filename=document.filename,
+        )
+
+        # Update metadata with new index status
+        await repo.update_index_status(
+            doc_id=doc_uuid, is_indexed=True, chunk_count=chunk_count
+        )
+
+        logger.info(
+            f"Document re-indexed successfully: {doc_id} ({chunk_count} chunks)"
+        )
+
+        return DocumentUploadResponse(
+            doc_id=doc_uuid,
+            filename=document.filename,
+            status="success",
+            message=f"Document re-indexed successfully ({chunk_count} chunks)",
+        )
+
+    except Exception as e:
+        logger.error(f"Re-indexing failed for {doc_id}: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to re-index document: {str(e)}",
+        )
+
+
+@router.delete(
+    "/{doc_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete document",
+    description="Delete a document and remove it from the index",
+)
+async def delete_document(
+    doc_id: str,
+    repo: DocumentRepository = Depends(get_document_repository),
+    rag: RAGPipeline = Depends(get_rag_pipeline),
+):
+    """Delete document and remove from index."""
+    try:
+        from uuid import UUID
+
+        doc_uuid = UUID(doc_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid document ID format",
+        )
+
+    # Get document metadata
+    document = await repo.get_by_id(doc_uuid)
+    if not document:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document {doc_id} not found",
+        )
+
+    try:
+        # Delete from vector store
+        await rag.delete_document(doc_uuid)
+        logger.info(f"Deleted document from vector store: {doc_id}")
+    except Exception as e:
+        logger.warning(f"Failed to delete from vector store: {e}")
+
+    try:
+        # Delete physical file
+        settings = get_settings()
+        # File is stored as {uuid}.{ext}, not original filename
+        file_ext = f".{document.file_type}"
+        file_path = settings.docs_dir / f"{doc_uuid}{file_ext}"
+        if file_path.exists():
+            file_path.unlink()
+            logger.info(f"Deleted file: {file_path}")
+    except Exception as e:
+        logger.warning(f"Failed to delete file: {e}")
+
+    # Delete from database
+    await repo.delete(doc_uuid)
+    logger.info(f"Deleted document from database: {doc_id}")
+
+    return None
