@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Document Upload - AI Knowledge Assistant</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#f9f506",
+              "background-light": "#f8f8f5",
+              "background-dark": "#23220f",
+              "surface-light": "#ffffff",
+              "surface-dark": "#2c2b18",
+              "text-main": "#181811",
+              "text-muted": "#8c8b5f",
+            },
+            fontFamily: {
+              "display": ["Spline Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main font-display antialiased overflow-hidden">
+<div class="flex h-screen w-full">
+<!-- Sidebar -->
+<aside class="w-64 flex-shrink-0 flex flex-col justify-between bg-surface-light dark:bg-surface-dark border-r border-[#e6e6db] dark:border-[#3a392a] p-4 hidden md:flex transition-colors duration-300">
+<div class="flex flex-col gap-6">
+<!-- Logo -->
+<div class="flex items-center gap-3 px-2">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 shadow-sm" data-alt="Abstract geometric shape representing AI intelligence" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDbD5T1Pm_i3go-nIxR-xcNZQhLODj7jCe6hzvhqrGw1RX-m4n2jk4qwKiQ4Zeu6xeXM13Uxi1SjyNwEFUpKqe6TGS2_5Xvc4JdibQLfN90fK0RiJ1TXwzUutVW1Xg5p15G0Wf-q_AhRJMzqnjmrBc005rzfQaJ7R4HGin-afJbtOj3qrH6pcwx9C-l8igKWfYJjOwElkF22oN4hhF5BjOfmcQb7BBuDaVLuC-xS2iMV0yNmMy45jC75hUldIaniJKGln43VCaMxu0");'></div>
+<div class="flex flex-col">
+<h1 class="text-text-main dark:text-white text-base font-bold leading-tight">AI Knowledge Asst.</h1>
+<p class="text-text-muted dark:text-gray-400 text-xs font-normal">Enterprise Edition</p>
+</div>
+</div>
+<!-- Navigation -->
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-primary shadow-sm ring-1 ring-black/5" href="#">
+<span class="material-symbols-outlined text-[24px] text-text-main fill-1">upload_file</span>
+<span class="text-text-main text-sm font-bold">Upload Documents</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">menu_book</span>
+<span class="text-sm font-medium">Knowledge Base</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">chat</span>
+<span class="text-sm font-medium">Q&amp;A</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</div>
+</div>
+<!-- Bottom Actions -->
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">help</span>
+<span class="text-sm font-medium">Help &amp; Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-full text-text-main dark:text-gray-200 hover:bg-[#f5f5f0] dark:hover:bg-[#3a392a] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] text-[#8c8b5f] group-hover:text-text-main dark:text-gray-400 dark:group-hover:text-white transition-colors">logout</span>
+<span class="text-sm font-medium">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-full overflow-hidden bg-background-light dark:bg-background-dark relative">
+<!-- Top Header / Breadcrumbs -->
+<header class="flex-shrink-0 px-8 py-6 flex items-center justify-between z-10">
+<div class="flex flex-col gap-1">
+<nav class="flex items-center gap-2 text-sm">
+<a class="text-text-muted hover:text-text-main dark:text-gray-400 dark:hover:text-white transition-colors font-medium" href="#">Home</a>
+<span class="text-text-muted dark:text-gray-500">/</span>
+<span class="text-text-main dark:text-white font-medium">Upload Documents</span>
+</nav>
+</div>
+<!-- User Profile & Notifications -->
+<div class="flex items-center gap-4">
+<button class="p-2 rounded-full text-text-main dark:text-white hover:bg-surface-light dark:hover:bg-surface-dark transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light dark:border-background-dark"></span>
+</button>
+<div class="h-10 w-10 rounded-full bg-cover bg-center border-2 border-white dark:border-gray-700 shadow-sm cursor-pointer" data-alt="Portrait of a professional woman user" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBsy-khP45DRzlbNIeJM3lEhZ_kIk6_Y4dZ_BwuQpD22io_WDTaI5o3zXzmXYm34iQkxF67nd5Ib5WRMg8pE-n0ztqzuduONCTrI0wnVtMh51LAOvAQlVAo2DUz2IrD8Rq4ipkJKENB34MFrAX6RASu1o0OGoUk_ceapUlY2uKWhcT1jeYKVU5aePUW_dqW5wZiEnkGCZEGFeobvy90hlF3vT3JlrkaSDnNg3GsIpyAzJruOc2z8qcxVFiu_CAl5J1KIIzqZY76108");'></div>
+</div>
+</header>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto px-8 pb-10">
+<div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+<!-- Page Heading & Desc -->
+<div class="flex flex-col gap-2">
+<h1 class="text-text-main dark:text-white text-4xl font-black leading-tight tracking-[-0.033em]">Upload Documents</h1>
+<p class="text-text-muted dark:text-gray-400 text-base font-normal max-w-2xl">Manage your knowledge base files. Drag and drop to upload, then watch as they are chunked and indexed for the AI.</p>
+</div>
+<!-- Stats Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="flex flex-col gap-2 rounded-xl p-6 border border-[#e6e6db] dark:border-[#3a392a] bg-surface-light dark:bg-surface-dark shadow-sm">
+<div class="flex items-center gap-2 text-text-muted dark:text-gray-400 mb-2">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<p class="text-sm font-medium">Total Documents</p>
+</div>
+<div class="flex items-baseline gap-2">
+<p class="text-text-main dark:text-white text-3xl font-bold leading-tight">1,248</p>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#e6f6e8] text-[#078816] dark:bg-green-900/30 dark:text-green-400">
+                                    +12%
+                                </span>
+</div>
+</div>
+<div class="flex flex-col gap-2 rounded-xl p-6 border border-[#e6e6db] dark:border-[#3a392a] bg-surface-light dark:bg-surface-dark shadow-sm">
+<div class="flex items-center gap-2 text-text-muted dark:text-gray-400 mb-2">
+<span class="material-symbols-outlined text-[20px]">cloud</span>
+<p class="text-sm font-medium">Storage Used</p>
+</div>
+<div class="flex items-baseline gap-2">
+<p class="text-text-main dark:text-white text-3xl font-bold leading-tight">4.2 GB</p>
+<span class="text-sm text-text-muted dark:text-gray-500">/ 10 GB</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 rounded-xl p-6 border border-[#e6e6db] dark:border-[#3a392a] bg-surface-light dark:bg-surface-dark shadow-sm">
+<div class="flex items-center gap-2 text-text-muted dark:text-gray-400 mb-2">
+<span class="material-symbols-outlined text-[20px]">memory</span>
+<p class="text-sm font-medium">Knowledge Chunks</p>
+</div>
+<div class="flex items-baseline gap-2">
+<p class="text-text-main dark:text-white text-3xl font-bold leading-tight">85,403</p>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#e6f6e8] text-[#078816] dark:bg-green-900/30 dark:text-green-400">
+                                    +5%
+                                </span>
+</div>
+</div>
+</div>
+<!-- Upload Zone -->
+<div class="w-full">
+<div class="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-[#e6e6db] dark:border-[#3a392a] bg-surface-light/50 dark:bg-surface-dark/50 hover:bg-white dark:hover:bg-surface-dark transition-all duration-300 px-6 py-12 group cursor-pointer relative overflow-hidden">
+<!-- Subtle interaction hover effect -->
+<div class="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+<div class="w-16 h-16 rounded-full bg-primary/20 dark:bg-primary/10 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-text-main dark:text-yellow-400">cloud_upload</span>
+</div>
+<div class="flex flex-col items-center gap-1 z-10">
+<p class="text-text-main dark:text-white text-xl font-bold leading-tight tracking-[-0.015em] text-center">
+                                    Drag &amp; Drop files here
+                                </p>
+<p class="text-text-muted dark:text-gray-400 text-sm text-center max-w-sm">
+                                    or click to browse from your computer. Supported formats: PDF, DOCX, TXT.
+                                </p>
+</div>
+<button class="flex items-center justify-center gap-2 rounded-full h-10 px-6 bg-text-main dark:bg-white text-white dark:text-text-main text-sm font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all z-10">
+<span class="material-symbols-outlined text-[20px]">folder_open</span>
+<span>Browse Files</span>
+</button>
+</div>
+</div>
+<!-- Filters & Search -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+<div class="relative w-full sm:w-96">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-text-muted dark:text-gray-500">search</span>
+</div>
+<input class="block w-full pl-10 pr-3 py-2.5 border border-[#e6e6db] dark:border-[#3a392a] rounded-full leading-5 bg-surface-light dark:bg-surface-dark text-text-main dark:text-white placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow shadow-sm" placeholder="Search documents by name or content..." type="text"/>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-light dark:bg-surface-dark border border-[#e6e6db] dark:border-[#3a392a] rounded-full text-sm font-medium text-text-main dark:text-white hover:bg-gray-50 dark:hover:bg-[#3a392a] transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+                                Filter
+                            </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-light dark:bg-surface-dark border border-[#e6e6db] dark:border-[#3a392a] rounded-full text-sm font-medium text-text-main dark:text-white hover:bg-gray-50 dark:hover:bg-[#3a392a] transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">sort</span>
+                                Sort: Date
+                            </button>
+</div>
+</div>
+<!-- Documents Table -->
+<div class="rounded-2xl border border-[#e6e6db] dark:border-[#3a392a] bg-surface-light dark:bg-surface-dark overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#e6e6db] dark:border-[#3a392a] bg-[#fcfcfb] dark:bg-[#323122]">
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider">Name</th>
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider">Date Uploaded</th>
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider">Size</th>
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider">Status</th>
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider">Chunks</th>
+<th class="px-6 py-4 text-xs font-semibold text-text-muted dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#e6e6db] dark:divide-[#3a392a]">
+<!-- Row 1: Indexed -->
+<tr class="hover:bg-gray-50 dark:hover:bg-[#323122] transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold text-text-main dark:text-white">Q3_Financial_Report.pdf</p>
+<p class="text-xs text-text-muted">Finance Folder</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">Oct 24, 2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">2.4 MB</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#e6f6e8] text-[#078816] dark:bg-green-900/40 dark:text-green-400 border border-green-200 dark:border-green-800">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                                Indexed
+                                            </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">45</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<button class="text-text-muted hover:text-text-main dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#3a392a]">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Processing -->
+<tr class="hover:bg-gray-50 dark:hover:bg-[#323122] transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">article</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold text-text-main dark:text-white">Product_Roadmap_2024.docx</p>
+<p class="text-xs text-text-muted">Product Team</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">Oct 23, 2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">1.1 MB</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/20 text-yellow-800 dark:text-yellow-200 border border-primary/40">
+<span class="material-symbols-outlined text-[14px] mr-1.5 animate-spin">sync</span>
+                                                Processing
+                                            </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted italic">--</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<button class="text-text-muted hover:text-text-main dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#3a392a]">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Error -->
+<tr class="hover:bg-gray-50 dark:hover:bg-[#323122] transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold text-text-main dark:text-white">Meeting_Notes_Client_A.txt</p>
+<p class="text-xs text-text-muted">Sales</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">Oct 22, 2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">15 KB</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800">
+<span class="material-symbols-outlined text-[14px] mr-1.5">error</span>
+                                                Error
+                                            </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">0</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<button class="text-text-muted hover:text-text-main dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#3a392a]">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Indexed -->
+<tr class="hover:bg-gray-50 dark:hover:bg-[#323122] transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold text-text-main dark:text-white">Employee_Handbook_v2.pdf</p>
+<p class="text-xs text-text-muted">HR</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">Oct 20, 2023</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">8.5 MB</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#e6f6e8] text-[#078816] dark:bg-green-900/40 dark:text-green-400 border border-green-200 dark:border-green-800">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                                Indexed
+                                            </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-text-main dark:text-gray-300">128</td>
+<td class="px-6 py-4 whitespace-nowrap text-right">
+<button class="text-text-muted hover:text-text-main dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#3a392a]">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="flex items-center justify-between border-t border-[#e6e6db] dark:border-[#3a392a] bg-surface-light dark:bg-surface-dark px-6 py-3">
+<div class="text-sm text-text-muted dark:text-gray-400">
+                                Showing <span class="font-medium text-text-main dark:text-white">1</span> to <span class="font-medium text-text-main dark:text-white">4</span> of <span class="font-medium text-text-main dark:text-white">1248</span> results
+                            </div>
+<div class="flex gap-2">
+<button class="p-2 rounded-full border border-[#e6e6db] dark:border-[#3a392a] text-text-muted hover:bg-gray-50 dark:hover:bg-[#3a392a] disabled:opacity-50">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button class="p-2 rounded-full border border-[#e6e6db] dark:border-[#3a392a] text-text-muted hover:bg-gray-50 dark:hover:bg-[#3a392a]">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

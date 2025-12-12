@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI Business Knowledge Assistant</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f9f506",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#23220f",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Spline Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#181811] overflow-hidden">
+<div class="flex h-screen w-full">
+<!-- SideNavBar Component -->
+<aside class="w-72 h-full flex flex-col border-r border-[#e6e6e0] bg-white hidden md:flex shrink-0">
+<div class="p-6 flex items-center gap-3">
+<div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 bg-primary" data-alt="Abstract geometric logo in yellow and black" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA_5rGBawqEne36DCG4yw7nVE2NiKQ4UIHdOyIs6F_okDYTTffkBz6Ittqs-4ArZJvJWK1IzhC8RoaF4LVuNebnQetgBvtdm-K0t4qL55atxFvt4V5uIyhR9D7CMBzvqpvTY2U14V-Ta4UaNboyMqn5EWmuz6V5few8mD8XAePIjREemWoihpqA1lpSdLZ2BcmgbXG7ToihNut8LhkuspGTjuW2jVBMe0-cYBPINaINsq2KkfCqFXRiEs5rGWWRYxSOlGvkFeX7Cfs");'></div>
+<div class="flex flex-col">
+<h1 class="text-[#181811] text-sm font-bold leading-tight">AI Business Knowledge</h1>
+<p class="text-[#8c8b5f] text-xs font-normal">Enterprise Assistant</p>
+</div>
+</div>
+<nav class="flex-1 px-4 py-2 flex flex-col gap-2 overflow-y-auto">
+<a class="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-[#f5f5f0] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">dashboard</span>
+<span class="text-[#181811] text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-[#f5f5f0] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">upload_file</span>
+<span class="text-[#181811] text-sm font-medium">Upload Documents</span>
+</a>
+<!-- Active State -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-full bg-primary shadow-sm" href="#">
+<span class="material-symbols-outlined text-black font-semibold">library_books</span>
+<span class="text-black text-sm font-bold">Knowledge Base</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-[#f5f5f0] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">chat_bubble</span>
+<span class="text-[#181811] text-sm font-medium">Q&amp;A</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-[#f5f5f0] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">settings</span>
+<span class="text-[#181811] text-sm font-medium">Settings</span>
+</a>
+</nav>
+<div class="p-4 mt-auto border-t border-[#e6e6e0]">
+<a class="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-[#f5f5f0] transition-colors group" href="#">
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">logout</span>
+<span class="text-[#181811] text-sm font-medium">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 h-full overflow-y-auto bg-background-light dark:bg-background-dark relative">
+<div class="max-w-[1200px] mx-auto px-6 py-8 md:px-12 md:py-10 flex flex-col gap-8">
+<!-- PageHeading Component -->
+<header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="flex flex-col gap-2">
+<h2 class="text-[#181811] text-4xl font-bold tracking-tight">Knowledge Base</h2>
+<p class="text-[#8c8b5f] text-base">Access your company's collective intelligence</p>
+</div>
+<button class="flex items-center justify-center gap-2 rounded-full h-12 px-6 bg-primary hover:bg-[#ebe705] transition-colors shadow-sm text-black text-sm font-bold tracking-wide">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Upload New</span>
+</button>
+</header>
+<!-- SearchBar Component -->
+<div class="w-full">
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[#8c8b5f] group-focus-within:text-[#181811] transition-colors">search</span>
+</div>
+<input class="block w-full h-14 pl-14 pr-6 rounded-full border-none bg-white shadow-sm text-[#181811] placeholder:text-[#8c8b5f] focus:ring-2 focus:ring-primary focus:bg-white text-base transition-all" placeholder="Ask a question, find a policy, or search documents..." type="text"/>
+<div class="absolute inset-y-0 right-2 flex items-center">
+<button class="p-2 rounded-full hover:bg-background-light text-[#8c8b5f] hover:text-[#181811] transition-colors">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Chips Component -->
+<div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-[#181811] text-white px-6 shadow-sm hover:opacity-90 transition-opacity">
+<span class="text-sm font-medium">All Resources</span>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-white border border-[#e6e6e0] px-6 hover:border-[#181811] transition-colors">
+<span class="text-[#181811] text-sm font-medium">HR Policies</span>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-white border border-[#e6e6e0] px-6 hover:border-[#181811] transition-colors">
+<span class="text-[#181811] text-sm font-medium">Technical Docs</span>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-white border border-[#e6e6e0] px-6 hover:border-[#181811] transition-colors">
+<span class="text-[#181811] text-sm font-medium">Sales Playbook</span>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-white border border-[#e6e6e0] px-6 hover:border-[#181811] transition-colors">
+<span class="text-[#181811] text-sm font-medium">Legal</span>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center rounded-full bg-white border border-[#e6e6e0] px-6 hover:border-[#181811] transition-colors">
+<span class="text-[#181811] text-sm font-medium">Brand Assets</span>
+</button>
+</div>
+<!-- Recent Documents Section -->
+<section>
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-[#181811] text-xl font-bold">Recent Documents</h3>
+<a class="text-[#8c8b5f] hover:text-[#181811] text-sm font-medium flex items-center gap-1" href="#">
+                            View all <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- Card 1 -->
+<div class="bg-white p-5 rounded-2xl border border-transparent hover:border-primary/50 shadow-sm hover:shadow-md transition-all cursor-pointer group">
+<div class="flex items-start justify-between mb-4">
+<div class="size-12 rounded-full bg-red-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-red-500">picture_as_pdf</span>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">more_horiz</span>
+</div>
+<h4 class="text-[#181811] font-bold text-lg mb-1 group-hover:text-black/80">Q3 Financial Report</h4>
+<div class="flex items-center gap-2 text-[#8c8b5f] text-sm mt-3">
+<span class="bg-background-light px-2 py-1 rounded-md text-xs font-semibold uppercase tracking-wider">Finance</span>
+<span>•</span>
+<span>Updated 2h ago</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white p-5 rounded-2xl border border-transparent hover:border-primary/50 shadow-sm hover:shadow-md transition-all cursor-pointer group">
+<div class="flex items-start justify-between mb-4">
+<div class="size-12 rounded-full bg-blue-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-blue-500">article</span>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">more_horiz</span>
+</div>
+<h4 class="text-[#181811] font-bold text-lg mb-1 group-hover:text-black/80">Employee Onboarding Guide</h4>
+<div class="flex items-center gap-2 text-[#8c8b5f] text-sm mt-3">
+<span class="bg-background-light px-2 py-1 rounded-md text-xs font-semibold uppercase tracking-wider">HR</span>
+<span>•</span>
+<span>Updated yesterday</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-white p-5 rounded-2xl border border-transparent hover:border-primary/50 shadow-sm hover:shadow-md transition-all cursor-pointer group">
+<div class="flex items-start justify-between mb-4">
+<div class="size-12 rounded-full bg-purple-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-purple-500">code</span>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">more_horiz</span>
+</div>
+<h4 class="text-[#181811] font-bold text-lg mb-1 group-hover:text-black/80">API Documentation v2.0</h4>
+<div class="flex items-center gap-2 text-[#8c8b5f] text-sm mt-3">
+<span class="bg-background-light px-2 py-1 rounded-md text-xs font-semibold uppercase tracking-wider">Engineering</span>
+<span>•</span>
+<span>Updated 1w ago</span>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section -->
+<section class="pb-10">
+<h3 class="text-[#181811] text-xl font-bold mb-6">Common Questions</h3>
+<div class="flex flex-col gap-3">
+<!-- FAQ Item 1 -->
+<div class="bg-white p-4 rounded-xl border border-transparent hover:border-[#e6e6e0] shadow-sm flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-[#181811]">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</div>
+<p class="text-[#181811] font-medium">How do I reset my VPN password?</p>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">expand_more</span>
+</div>
+<!-- FAQ Item 2 -->
+<div class="bg-white p-4 rounded-xl border border-transparent hover:border-[#e6e6e0] shadow-sm flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-[#181811]">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</div>
+<p class="text-[#181811] font-medium">What is the travel reimbursement policy limit?</p>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">expand_more</span>
+</div>
+<!-- FAQ Item 3 -->
+<div class="bg-white p-4 rounded-xl border border-transparent hover:border-[#e6e6e0] shadow-sm flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-[#181811]">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</div>
+<p class="text-[#181811] font-medium">Where can I find the new branding guidelines?</p>
+</div>
+<span class="material-symbols-outlined text-[#8c8b5f] group-hover:text-[#181811]">expand_more</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>
