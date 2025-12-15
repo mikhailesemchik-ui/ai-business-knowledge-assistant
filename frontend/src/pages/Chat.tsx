@@ -21,6 +21,7 @@ const Chat: React.FC = () => {
     return localStorage.getItem("current_chat_session");
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const hasLoadedSelectionRef = useRef<string | null>(null);
 
   const askMutation = useAskQuestion();
   const createSessionMutation = useCreateSession();
@@ -37,15 +38,53 @@ const Chat: React.FC = () => {
     timestamp: new Date(msg.timestamp),
   })) || [];
 
-  // Auto-select all indexed documents on mount
+  // Load saved document selection for current session (only once per session)
   useEffect(() => {
-    if (documents) {
-      const indexedIds = documents
-        .filter((d) => d.is_indexed)
-        .map((d) => d.doc_id);
-      setSelectedDocIds(indexedIds);
+    if (currentSessionId && documents && hasLoadedSelectionRef.current !== currentSessionId) {
+      hasLoadedSelectionRef.current = currentSessionId;
+      const storageKey = `chat_session_${currentSessionId}_docs`;
+      const savedSelection = localStorage.getItem(storageKey);
+
+      console.log('[Document Selection] Loading:', {
+        sessionId: currentSessionId,
+        savedSelection,
+        documentsCount: documents.length
+      });
+
+      if (savedSelection) {
+        try {
+          const docIds = JSON.parse(savedSelection);
+          // Filter out any documents that no longer exist
+          const validDocIds = docIds.filter((id: string) =>
+            documents?.some((d) => d.doc_id === id && d.is_indexed)
+          );
+          console.log('[Document Selection] Loaded valid docs:', validDocIds);
+          setSelectedDocIds(validDocIds);
+        } catch (error) {
+          console.error("Failed to load document selection:", error);
+          setSelectedDocIds([]);
+        }
+      } else {
+        // New session - start with no documents selected
+        console.log('[Document Selection] No saved selection, starting empty');
+        setSelectedDocIds([]);
+      }
     }
-  }, [documents]);
+  }, [currentSessionId, documents]);
+
+  // Save document selection whenever it changes (only after initial load)
+  useEffect(() => {
+    // Only save if we've already loaded the selection for this session
+    if (currentSessionId && hasLoadedSelectionRef.current === currentSessionId) {
+      const storageKey = `chat_session_${currentSessionId}_docs`;
+      localStorage.setItem(storageKey, JSON.stringify(selectedDocIds));
+      console.log('[Document Selection] Saved:', {
+        sessionId: currentSessionId,
+        selectedDocIds,
+        storageKey
+      });
+    }
+  }, [currentSessionId, selectedDocIds]);
 
   // Create session if none exists
   useEffect(() => {
@@ -73,6 +112,10 @@ const Chat: React.FC = () => {
       const session = await createSessionMutation.mutateAsync();
       setCurrentSessionId(session.session_id);
       localStorage.setItem("current_chat_session", session.session_id);
+      // Reset the loaded flag so the new session can load its selection
+      hasLoadedSelectionRef.current = null;
+      // New chat starts with no documents selected
+      setSelectedDocIds([]);
     } catch (error) {
       alert(`Failed to create new chat: ${(error as Error).message}`);
     }
@@ -155,21 +198,13 @@ const Chat: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
         <header className="flex items-center justify-between gap-6 pb-6 shrink-0">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate("/")}
-              className="text-text-secondary hover:text-text-main transition-colors"
-            >
-              <span className="material-symbols-outlined">arrow_back</span>
-            </button>
-            <div>
-              <h1 className="text-4xl font-bold text-text-main tracking-tight">
-                Q&A Chat
-              </h1>
-              <p className="text-text-secondary text-base">
-                Ask questions about your documents
-              </p>
-            </div>
+          <div>
+            <h1 className="text-4xl font-bold text-text-main tracking-tight">
+              Q&A Chat
+            </h1>
+            <p className="text-text-secondary text-base">
+              Ask questions about your documents
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <button

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Input } from "../components/ui";
 import {
@@ -7,7 +7,9 @@ import {
   UsageWidget,
 } from "../components/dashboard";
 import type { QAHistoryItem } from "../components/dashboard";
-import { useDocuments, useHealth } from "../hooks";
+import { useDocuments, useHealth, useChatSessions } from "../hooks";
+import { chatAPI } from "../api/chat";
+import type { ChatSessionWithMessages } from "../api/chat";
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -18,13 +20,25 @@ const Dashboard: React.FC = () => {
     limit: 100,
   });
   const { data: health, isLoading: healthLoading } = useHealth();
+  const { data: sessions } = useChatSessions();
+
+  // State for recent Q&A history
+  const [recentQA, setRecentQA] = useState<QAHistoryItem[]>([]);
+
+  // Format file size with appropriate unit
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
+  };
 
   // Calculate stats from real data
   const totalDocs = documents?.length || 0;
   const indexedDocs = documents?.filter((d) => d.is_indexed).length || 0;
   const totalSize = documents?.reduce((acc, d) => acc + d.file_size, 0) || 0;
-  const sizeInMB = (totalSize / (1024 * 1024)).toFixed(1);
-  const sizeInGB = (totalSize / (1024 * 1024 * 1024)).toFixed(2);
+  const sizeInMB = totalSize / (1024 * 1024);
 
   // Stats with real data
   const stats = [
@@ -45,7 +59,7 @@ const Dashboard: React.FC = () => {
     {
       icon: "storage",
       label: "Storage Used",
-      value: totalSize > 1024 * 1024 * 1024 ? `${sizeInGB} GB` : `${sizeInMB} MB`,
+      value: formatFileSize(totalSize),
       iconBgColor: "bg-orange-50",
       iconColor: "text-orange-500",
     },
@@ -58,8 +72,73 @@ const Dashboard: React.FC = () => {
     },
   ];
 
-  // Mock Q&A history (will be replaced with real data later)
-  const recentQA: QAHistoryItem[] = [];
+  // Fetch and transform recent Q&A history
+  useEffect(() => {
+    const fetchRecentQA = async () => {
+      if (!sessions || sessions.length === 0) {
+        setRecentQA([]);
+        return;
+      }
+
+      try {
+        // Get the 3 most recent sessions
+        const recentSessions = sessions.slice(0, 3);
+        const qaItems: QAHistoryItem[] = [];
+
+        for (const session of recentSessions) {
+          try {
+            const sessionWithMessages = await chatAPI.getSession(session.session_id);
+            const messages = sessionWithMessages.messages;
+
+            // Find the most recent user+assistant pair
+            for (let i = messages.length - 1; i >= 0; i--) {
+              const msg = messages[i];
+              if (msg.role === "assistant") {
+                // Find the preceding user message
+                const userMsg = messages[i - 1];
+                if (userMsg && userMsg.role === "user") {
+                  // Format timestamp
+                  const timestamp = new Date(msg.timestamp);
+                  const now = new Date();
+                  const diffMs = now.getTime() - timestamp.getTime();
+                  const diffMins = Math.floor(diffMs / 60000);
+                  const diffHours = Math.floor(diffMs / 3600000);
+                  const diffDays = Math.floor(diffMs / 86400000);
+
+                  let timeAgo: string;
+                  if (diffMins < 1) timeAgo = "Just now";
+                  else if (diffMins < 60) timeAgo = `${diffMins}m ago`;
+                  else if (diffHours < 24) timeAgo = `${diffHours}h ago`;
+                  else timeAgo = `${diffDays}d ago`;
+
+                  // Get source from first source reference
+                  const source = msg.sources?.[0]?.doc_name;
+
+                  qaItems.push({
+                    id: msg.message_id,
+                    question: userMsg.content,
+                    preview: msg.content,
+                    timestamp: timeAgo,
+                    source,
+                  });
+                  break; // Only get the most recent Q&A from this session
+                }
+              }
+            }
+          } catch (error) {
+            console.error(`Failed to fetch session ${session.session_id}:`, error);
+          }
+        }
+
+        setRecentQA(qaItems);
+      } catch (error) {
+        console.error("Failed to fetch recent Q&A:", error);
+        setRecentQA([]);
+      }
+    };
+
+    fetchRecentQA();
+  }, [sessions]);
 
   // Loading state
   if (docsLoading || healthLoading) {
@@ -166,13 +245,13 @@ const Dashboard: React.FC = () => {
         <section className="lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-text-main">
-              Recent Questions
+              Recent Q&A History
             </h2>
             <button
               onClick={() => navigate("/chat")}
               className="text-text-secondary hover:text-text-main text-sm font-medium flex items-center gap-1 transition-colors"
             >
-              View all
+              View All
               <span className="material-symbols-outlined text-[16px]">
                 arrow_forward
               </span>

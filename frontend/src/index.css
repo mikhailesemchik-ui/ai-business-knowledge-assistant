@@ -42,6 +42,16 @@
     display: none;
   }
 
+  /* Hide scrollbar up/down arrow buttons */
+  .no-scroll-arrows::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .no-scroll-arrows {
+    scrollbar-width: thin; /* Firefox */
+  }
+
   /* Custom focus styles */
   .focus-primary:focus {
     @apply outline-none ring-2 ring-primary;

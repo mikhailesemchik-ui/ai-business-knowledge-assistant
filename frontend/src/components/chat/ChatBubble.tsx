@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { SourceReference } from "../../types/document";
 
 export interface ChatMessage {
@@ -11,16 +11,33 @@ export interface ChatMessage {
 
 export interface ChatBubbleProps {
   message: ChatMessage;
+  onRegenerate?: () => void;
 }
 
-const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
+const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
 
   const formatTime = (date: Date): string => {
     return new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       minute: "2-digit",
     }).format(date);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy:", error);
+    }
+  };
+
+  const handleFeedback = (type: "positive" | "negative") => {
+    console.log(`Feedback ${type} for message:`, message.id);
+    // TODO: Implement feedback API call
   };
 
   if (isUser) {
@@ -52,36 +69,78 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
           psychology
         </span>
       </div>
-      <div className="max-w-[70%]">
-        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-2xl rounded-tl-sm px-5 py-3">
-          <p className="text-base leading-relaxed text-text-main whitespace-pre-wrap">
+      <div className="flex-1 max-w-[70%]">
+        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-2xl rounded-tl-sm px-5 py-4">
+          <p className="text-base leading-relaxed text-text-main whitespace-pre-wrap mb-4">
             {message.content}
           </p>
-        </div>
 
-        {/* Sources */}
-        {message.sources && message.sources.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {message.sources.map((source, index) => (
-              <button
-                key={index}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark hover:border-primary/50 transition-colors text-xs"
-              >
-                <span className="material-symbols-outlined text-[14px] text-text-secondary">
-                  description
-                </span>
-                <span className="text-text-main font-medium">
-                  {source.doc_name}
-                </span>
-                {source.relevance_score && (
-                  <span className="text-text-secondary">
-                    {Math.round(source.relevance_score * 100)}%
+          {/* Source Files */}
+          {message.sources && message.sources.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-3 border-t border-border-light dark:border-border-dark">
+              {message.sources.map((source, index) => (
+                <button
+                  key={index}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark hover:border-primary/50 transition-colors text-xs"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-text-secondary">
+                    description
                   </span>
-                )}
+                  <span className="text-text-main font-medium">
+                    {source.doc_name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border-light dark:border-border-dark">
+            <button
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-xs text-text-secondary hover:text-text-main"
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                {copied ? "check" : "content_copy"}
+              </span>
+              <span>{copied ? "Copied!" : "Copy"}</span>
+            </button>
+
+            {onRegenerate && (
+              <button
+                onClick={onRegenerate}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-xs text-text-secondary hover:text-text-main"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  refresh
+                </span>
+                <span>Regenerate</span>
               </button>
-            ))}
+            )}
+
+            <div className="flex-1"></div>
+
+            <button
+              onClick={() => handleFeedback("positive")}
+              className="p-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-text-secondary hover:text-text-main"
+              title="Good response"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                thumb_up
+              </span>
+            </button>
+
+            <button
+              onClick={() => handleFeedback("negative")}
+              className="p-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-text-secondary hover:text-text-main"
+              title="Bad response"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                thumb_down
+              </span>
+            </button>
           </div>
-        )}
+        </div>
 
         <p className="text-xs text-text-secondary mt-2">
           {formatTime(message.timestamp)}
