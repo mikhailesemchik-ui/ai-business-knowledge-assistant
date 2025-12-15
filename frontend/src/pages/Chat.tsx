@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { ChatBubble, ChatInput } from "../components/chat";
 import DocumentSelector from "../components/chat/DocumentSelector";
 import type { ChatMessage } from "../components/chat";
@@ -12,7 +11,6 @@ import {
 } from "../hooks";
 
 const Chat: React.FC = () => {
-  const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [showDocSelector, setShowDocSelector] = useState(false);

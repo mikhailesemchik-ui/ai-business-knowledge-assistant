@@ -1,6 +1,5 @@
 """Tests for main FastAPI application."""
 
-import os
 import tempfile
 from pathlib import Path
 

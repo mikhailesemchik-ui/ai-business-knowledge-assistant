@@ -214,7 +214,7 @@ def test_filtered_question_by_doc_id(client, sample_text_file, sample_handbook_f
         "/api/v1/docs/upload",
         files={"file": sample_handbook_file},
     )
-    doc_id_2 = response2.json()["doc_id"]
+    _doc_id_2 = response2.json()["doc_id"]
 
     # Ask question filtered to first document only
     ask_response = client.post(

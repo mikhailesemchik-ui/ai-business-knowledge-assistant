@@ -55,9 +55,10 @@ app = FastAPI(
 )
 
 # CORS middleware
+settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure for production
+    allow_origins=settings.allowed_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -80,7 +81,7 @@ async def health_check():
 
 
 # Include routers
-from app.routers import chat, docs, qa, system
+from app.routers import chat, docs, qa, system  # noqa: E402
 
 app.include_router(docs.router, prefix="/api/v1", tags=["documents"])
 app.include_router(qa.router, prefix="/api/v1", tags=["qa"])

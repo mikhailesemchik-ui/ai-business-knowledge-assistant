@@ -52,7 +52,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   return (
     <div className="border-t border-border-light dark:border-border-dark p-4">
       <div className="max-w-4xl mx-auto">
-        <div className="flex gap-3 items-end">
+        <div className="flex gap-3">
           <div className="flex-1 relative">
             <textarea
               ref={textareaRef}
@@ -68,7 +68,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             <button
               onClick={onSubmit}
               disabled={!value.trim() || disabled}
-              className="absolute right-3 bottom-3 size-10 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all"
+              className="absolute right-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all"
             >
               <span className="material-symbols-outlined text-black text-xl">
                 send

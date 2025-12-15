@@ -1,5 +1,4 @@
 import React from "react";
-import { Card } from "../ui";
 
 export interface QAHistoryItem {
   id: string;

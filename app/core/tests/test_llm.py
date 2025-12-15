@@ -59,7 +59,7 @@ def test_generate_with_custom_temperature(mock_chat_openai):
     """Test generation with custom temperature."""
     client = LLMClient(api_key="test-key")
 
-    response = client.generate("Test prompt", temperature=0.7)
+    client.generate("Test prompt", temperature=0.7)
 
     # Should create new instance with different temperature
     assert mock_chat_openai.call_count >= 2

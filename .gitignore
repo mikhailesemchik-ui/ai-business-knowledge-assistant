@@ -65,3 +65,9 @@ Thumbs.db
 # claude.md (file with settings for claude ai)
 CLAUDE.md
 
+# Documentation/Conversation Files (not needed in repo)
+CODE_REVIEW_REPORT.md
+frontend_design_photos/
+COMPREHENSIVE_TECHNICAL_SPEC.md
+RAILWAY_DEPLOYMENT.md
+

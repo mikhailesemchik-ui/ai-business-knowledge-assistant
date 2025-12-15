@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     # API Configuration
     api_host: str = "0.0.0.0"
     api_port: int = 8000
+    allowed_origins: str = "http://localhost:5173"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -38,6 +39,16 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        """
+        Parse comma-separated ALLOWED_ORIGINS into a list.
+
+        Returns:
+            List of allowed origin URLs for CORS
+        """
+        return [origin.strip() for origin in self.allowed_origins.split(",")]
 
 
 @lru_cache()

@@ -9,7 +9,6 @@ import {
 import type { QAHistoryItem } from "../components/dashboard";
 import { useDocuments, useHealth, useChatSessions } from "../hooks";
 import { chatAPI } from "../api/chat";
-import type { ChatSessionWithMessages } from "../api/chat";
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -292,7 +291,7 @@ const Dashboard: React.FC = () => {
           <div className="flex flex-col gap-4">
             <UsageWidget
               label="Document Storage"
-              used={parseFloat(sizeInMB)}
+              used={sizeInMB}
               total={1000}
               unit="MB"
             />

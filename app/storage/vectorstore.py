@@ -3,7 +3,6 @@
 from typing import Any, Optional
 
 from chromadb import Client, Settings as ChromaSettings
-from chromadb.config import DEFAULT_DATABASE, DEFAULT_TENANT
 from langchain_openai import OpenAIEmbeddings
 
 

@@ -3,7 +3,6 @@
 import os
 from pathlib import Path
 
-import pytest
 
 from app.config import Settings, get_settings
 
