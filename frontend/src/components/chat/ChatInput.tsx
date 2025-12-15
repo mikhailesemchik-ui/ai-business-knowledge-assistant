@@ -50,7 +50,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   return (
-    <div className="bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark p-4">
+    <div className="border-t border-border-light dark:border-border-dark p-4">
       <div className="max-w-4xl mx-auto">
         <div className="flex gap-3 items-end">
           <div className="flex-1 relative">
@@ -63,7 +63,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
               disabled={disabled}
               rows={1}
               style={{ scrollbarGutter: "stable" }}
-              className="w-full px-4 py-3 pr-[80px] rounded-2xl border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark text-text-main placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary resize-none no-scroll-arrows"
+              className="w-full px-4 py-3 pr-[80px] rounded-2xl border border-border-light dark:border-border-dark bg-white dark:bg-white text-text-main placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary resize-none no-scroll-arrows"
             />
             <button
               onClick={onSubmit}

@@ -197,34 +197,37 @@ const Chat: React.FC = () => {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="flex items-center justify-between gap-6 pb-6 shrink-0">
-          <div>
-            <h1 className="text-4xl font-bold text-text-main tracking-tight">
-              Q&A Chat
-            </h1>
-            <p className="text-text-secondary text-base">
-              Ask questions about your documents
-            </p>
+        <header className="shrink-0">
+          <div className="flex items-start justify-between gap-6 pb-4">
+            <div>
+              <h1 className="text-4xl font-bold text-text-main tracking-tight">
+                Q&A Chat
+              </h1>
+              <p className="text-text-secondary text-base">
+                Ask questions about your documents
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 ml-auto">
+              <button
+                onClick={handleNewChat}
+                disabled={createSessionMutation.isPending}
+                className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-black font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-lg">add</span>
+                New Chat
+              </button>
+              <button
+                onClick={() => setShowDocSelector(!showDocSelector)}
+                className="px-4 py-2 rounded-full border border-border-light dark:border-border-dark hover:border-primary text-text-main transition-colors text-sm font-medium flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-lg">
+                  {showDocSelector ? "visibility_off" : "tune"}
+                </span>
+                Documents ({selectedDocIds.length}/{indexedCount})
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleNewChat}
-              disabled={createSessionMutation.isPending}
-              className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-black font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
-            >
-              <span className="material-symbols-outlined text-lg">add</span>
-              New Chat
-            </button>
-            <button
-              onClick={() => setShowDocSelector(!showDocSelector)}
-              className="px-4 py-2 rounded-full border border-border-light dark:border-border-dark hover:border-primary text-text-main transition-colors text-sm font-medium flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-lg">
-                {showDocSelector ? "visibility_off" : "tune"}
-              </span>
-              Documents ({selectedDocIds.length}/{indexedCount})
-            </button>
-          </div>
+          <div className="border-b border-border-light dark:border-border-dark mb-6"></div>
         </header>
 
         {/* Messages Area */}
