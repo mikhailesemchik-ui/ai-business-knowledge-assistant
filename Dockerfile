@@ -16,16 +16,12 @@ ENV PATH="/root/.local/bin:$PATH"
 # Copy project files
 COPY pyproject.toml uv.lock ./
 COPY app ./app
-COPY entrypoint.sh ./
 
 # Install Python dependencies
 RUN uv sync --frozen
-
-# Make entrypoint executable
-RUN chmod +x entrypoint.sh
 
 # Expose port
 EXPOSE 8000
 
 # Run the application
-ENTRYPOINT ["./entrypoint.sh"]
+CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
