@@ -1,8 +1,6 @@
 # AI Business Knowledge Assistant
 
-A RAG (Retrieval-Augmented Generation) based AI assistant for internal business documents. Upload your company documents and ask questions to get AI-powered answers with contextual references.
-
-Built with FastAPI, LangChain, ChromaDB, and React, this application enables teams to efficiently query and interact with their organizational knowledge base through natural language conversations.
+A RAG (Retrieval-Augmented Generation) based AI assistant for internal business documents. Upload company documents and ask questions to get AI-powered answers with source citations.
 
 ---
 
@@ -12,65 +10,23 @@ Built with FastAPI, LangChain, ChromaDB, and React, this application enables tea
 - **Backend API**: [https://ai-business-knowledge-assistant-production.up.railway.app](https://ai-business-knowledge-assistant-production.up.railway.app)
 - **API Documentation**: [https://ai-business-knowledge-assistant-production.up.railway.app/docs](https://ai-business-knowledge-assistant-production.up.railway.app/docs)
 
-> **Note**: Railway services may be stopped after evaluation to conserve resources. To restart, redeploy the services in the Railway dashboard.
-
 ---
 
 ## ✨ Features
 
-- 📄 **Document Upload & Management**
-  - Support for PDF, DOCX, TXT, and Markdown files
-  - Automatic text extraction and chunking
-  - Document metadata storage and retrieval
-
-- 💬 **AI-Powered Q&A**
-  - RAG-based question answering using OpenAI GPT models
-  - Context-aware responses with source citations
-  - Vector similarity search using ChromaDB
-
-- 🗨️ **Chat Sessions**
-  - Persistent conversation history
-  - Session management with SQLite storage
-  - Message tracking and retrieval
-
-- 📚 **Knowledge Base Interface**
-  - Browse and search uploaded documents
-  - View document details and storage information
-  - Delete and manage documents
-
-- ⚙️ **System Management**
-  - Health check endpoints
-  - Storage metrics and statistics
-  - CORS-enabled API for frontend integration
+- **Document Management**: Upload and manage PDF, DOCX, TXT, and Markdown files with automatic text extraction and chunking
+- **AI-Powered Q&A**: RAG-based question answering with OpenAI GPT models and source citations
+- **Chat Sessions**: Persistent conversation history with session management
+- **Knowledge Base**: Browse, search, and manage uploaded documents
+- **Vector Search**: Semantic search using ChromaDB for relevant document retrieval
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Backend
-- **FastAPI** - Modern Python web framework
-- **LangChain** - LLM application framework
-- **OpenAI API** - GPT-4 for natural language processing
-- **ChromaDB** - Vector database for semantic search
-- **SQLite** - Metadata and chat history storage
-- **Pydantic** - Data validation and settings management
-- **UV** - Fast Python package manager
-
-### Frontend
-- **React 19** - UI library
-- **TypeScript** - Type-safe JavaScript
-- **Vite** - Build tool and dev server
-- **TanStack Query** - Data fetching and caching
-- **Axios** - HTTP client
-- **React Hook Form** - Form handling
-- **Zod** - Schema validation
-- **TailwindCSS** - Utility-first CSS framework
-
-### Infrastructure
-- **Docker** - Containerization
-- **Railway** - Cloud deployment platform
-- **Nginx** - Production web server (frontend)
-- **Uvicorn** - ASGI server (backend)
+**Backend**: FastAPI, LangChain, OpenAI API, ChromaDB, SQLite, Pydantic
+**Frontend**: React 19, TypeScript, Vite, TanStack Query, TailwindCSS
+**Infrastructure**: Docker, Railway, Nginx, Uvicorn
 
 ---
 
@@ -78,138 +34,97 @@ Built with FastAPI, LangChain, ChromaDB, and React, this application enables tea
 
 ```
 ai-business-knowledge-assistant/
-│
-├── app/                          # Backend application
-│   ├── core/                     # Core business logic
-│   ├── routers/                  # API endpoints
-│   │   ├── chat.py              # Chat session endpoints
-│   │   ├── docs.py              # Document management endpoints
-│   │   ├── qa.py                # Q&A endpoints
-│   │   └── system.py            # System health endpoints
-│   ├── storage/                  # Data persistence layer
-│   ├── parsers/                  # Document parsers (PDF, DOCX, etc.)
-│   ├── tests/                    # Backend unit tests
-│   ├── config.py                 # Application configuration
-│   ├── deps.py                   # Dependency injection
-│   └── main.py                   # FastAPI application entry point
-│
-├── frontend/                     # Frontend application
+├── app/                          # Backend (FastAPI)
+│   ├── core/                     # Business logic (LLM, RAG)
+│   ├── routers/                  # API endpoints (chat, docs, qa, system)
+│   ├── storage/                  # Data persistence
+│   ├── parsers/                  # Document parsers
+│   └── main.py                   # Application entry point
+├── frontend/                     # Frontend (React + Vite)
 │   ├── src/
-│   │   ├── api/                 # API client and hooks
-│   │   ├── components/          # Reusable UI components
+│   │   ├── api/                 # API client
+│   │   ├── components/          # UI components
 │   │   ├── pages/               # Page components
-│   │   │   ├── Dashboard.tsx    # Main dashboard
-│   │   │   ├── Chat.tsx         # Chat interface
-│   │   │   ├── Upload.tsx       # Document upload
-│   │   │   ├── KnowledgeBase.tsx # Document browser
-│   │   │   └── Settings.tsx     # System settings
-│   │   ├── config/              # Frontend configuration
-│   │   ├── types/               # TypeScript type definitions
-│   │   └── main.tsx             # React application entry point
-│   ├── Dockerfile                # Frontend container image
-│   ├── nginx.conf                # Nginx configuration
-│   ├── package.json              # Node.js dependencies
-│   └── vite.config.ts            # Vite configuration
-│
-├── data/                         # Data directory (gitignored)
-│   ├── docs/                     # Uploaded documents
-│   ├── chroma/                   # ChromaDB vector store
-│   └── app.db                    # SQLite database
-│
-├── Dockerfile                    # Backend container image
-├── docker-compose.yml            # Local development orchestration
-├── pyproject.toml                # Python dependencies (UV)
-├── uv.lock                       # Lock file for reproducible builds
-├── .env.example                  # Environment variables template
-└── README.md                     # This file
+│   │   └── main.tsx             # React entry point
+│   ├── Dockerfile
+│   └── nginx.conf
+├── data/                         # Data storage (gitignored)
+├── Dockerfile                    # Backend Docker image
+├── docker-compose.yml
+└── .env.example
 ```
 
 ---
 
-## 🚀 Getting Started (Local Development)
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- **Python 3.13+**
-- **Node.js 20+** and npm
-- **Docker & Docker Compose** (optional, for containerized setup)
-- **OpenAI API Key** (required for AI functionality)
+- Python 3.13+
+- Node.js 20+
+- Docker & Docker Compose (optional)
+- OpenAI API Key
 
-### Option 1: Run with Docker Compose (Recommended)
+### Option 1: Docker Compose (Recommended)
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/mikhailesemchik-ui/ai-business-knowledge-assistant.git
-   cd ai-business-knowledge-assistant
-   ```
+```bash
+# Clone repository
+git clone https://github.com/mikhailesemchik-ui/ai-business-knowledge-assistant.git
+cd ai-business-knowledge-assistant
 
-2. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   # Edit .env and add your OpenAI API key
-   ```
+# Configure environment
+cp .env.example .env
+# Edit .env and add your OPENAI_API_KEY
 
-3. **Build and run services**
-   ```bash
-   docker-compose up --build
-   ```
+# Run services
+docker compose up --build
+# Alternative (older Docker versions):
+# docker-compose up --build
 
-4. **Access the application**
-   - Frontend: [http://localhost:3000](http://localhost:3000)
-   - Backend API: [http://localhost:8000](http://localhost:8000)
-   - API Documentation: [http://localhost:8000/docs](http://localhost:8000/docs)
+# Access application
+# Frontend: http://localhost:3000
+# Backend: http://localhost:8000
+# API Docs: http://localhost:8000/docs
 
-### Option 2: Run Services Separately
+# Note: Vite dev server (Option 2) runs on port 5173
+# Docker serves frontend via Nginx on port 3000
+```
 
-#### Backend Setup
+### Option 2: Manual Setup
 
-1. **Install UV package manager**
-   ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
+**Backend:**
+```bash
+# Install UV package manager
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-2. **Install dependencies**
-   ```bash
-   uv sync
-   ```
+# Install dependencies
+uv sync
 
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   # Edit .env and configure required variables
-   ```
+# Configure environment
+cp .env.example .env
+# Edit .env with your settings
 
-4. **Run the backend**
-   ```bash
-   uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
+# Run backend
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-5. **Backend is now available at [http://localhost:8000](http://localhost:8000)**
+# Available at http://localhost:8000
+```
 
-#### Frontend Setup
+**Frontend:**
+```bash
+cd frontend
 
-1. **Navigate to frontend directory**
-   ```bash
-   cd frontend
-   ```
+# Install dependencies
+npm install
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+# Configure environment
+cp .env.example .env.development
 
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env.development
-   # Edit .env.development if needed (default points to http://localhost:8000)
-   ```
+# Run frontend
+npm run dev
 
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Frontend is now available at [http://localhost:5173](http://localhost:5173)**
+# Available at http://localhost:5173
+```
 
 ---
 
@@ -222,42 +137,38 @@ ai-business-knowledge-assistant/
 | `OPENAI_API_KEY` | OpenAI API key for GPT models | - | ✅ Yes |
 | `DATABASE_URL` | SQLite database path | `sqlite:///./data/app.db` | No |
 | `CHROMA_PERSIST_DIRECTORY` | ChromaDB storage directory | `./data/chroma` | No |
+| `ALLOWED_ORIGINS` | CORS allowed origins (comma-separated) | `http://localhost:5173` | No |
 | `APP_ENV` | Application environment | `production` | No |
 | `DEBUG` | Enable debug mode | `false` | No |
-| `ALLOWED_ORIGINS` | CORS allowed origins (comma-separated) | `http://localhost:5173` | No |
 | `HOST` | Server host | `0.0.0.0` | No |
 | `PORT` | Server port | `8000` | No |
-| `LOG_LEVEL` | Logging level | `INFO` | No |
 
-**⚠️ Warning**: Never commit your `.env` file. It's included in `.gitignore` by default.
+**Example:**
+```bash
+OPENAI_API_KEY=sk-your-actual-key-here
+DATABASE_URL=sqlite:///./data/app.db
+CHROMA_PERSIST_DIRECTORY=./data/chroma
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
+APP_ENV=development
+DEBUG=true
+```
 
-### Frontend (.env.development or .env.production)
+### Frontend (.env.development)
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
 | `VITE_API_BASE_URL` | Backend API base URL | `http://localhost:8000` | ✅ Yes |
 | `VITE_API_TIMEOUT` | API request timeout (ms) | `30000` | No |
 
-**Example .env file:**
-
+**Example:**
 ```bash
-# Backend .env
-OPENAI_API_KEY=sk-your-actual-key-here
-DATABASE_URL=sqlite:///./data/app.db
-CHROMA_PERSIST_DIRECTORY=./data/chroma
-APP_ENV=development
-DEBUG=true
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
-HOST=0.0.0.0
-PORT=8000
-LOG_LEVEL=INFO
+VITE_API_BASE_URL=http://localhost:8000
+VITE_API_TIMEOUT=30000
 ```
 
 ---
 
 ## 🧪 Testing
-
-### Backend Tests
 
 ```bash
 # Run all tests
@@ -266,258 +177,85 @@ uv run pytest
 # Run with coverage
 uv run pytest --cov=app --cov-report=html
 
-# Run specific test file
-uv run pytest app/tests/test_docs.py -v
-```
-
-### Code Quality
-
-```bash
-# Format code
+# Code formatting
 uv run ruff format .
 
-# Lint code
+# Linting
 uv run ruff check .
-
-# Type checking
-uv run mypy app/
-```
-
----
-
-## 🐳 Docker Deployment
-
-### Build Individual Images
-
-**Backend:**
-```bash
-docker build -t ai-knowledge-backend .
-docker run -p 8000:8000 --env-file .env ai-knowledge-backend
-```
-
-**Frontend:**
-```bash
-cd frontend
-docker build -t ai-knowledge-frontend \
-  --build-arg VITE_API_BASE_URL=http://localhost:8000 .
-docker run -p 3000:80 ai-knowledge-frontend
-```
-
-### Using Docker Compose
-
-```bash
-# Build and start all services
-docker-compose up --build
-
-# Run in detached mode
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop services
-docker-compose down
-
-# Stop and remove volumes
-docker-compose down -v
 ```
 
 ---
 
 ## ☁️ Railway Deployment
 
-This application is deployed on Railway using separate services for frontend and backend.
+The application is deployed on Railway with two separate services:
 
-### Deployment Architecture
+**Backend Service:**
+- Dockerfile: `/Dockerfile`
+- Health Check: `/health`
+- Persistent Volume: Mounted at `/app/data` for database and Chroma storage
+- Environment: `OPENAI_API_KEY`, `DATABASE_URL`, `CHROMA_PERSIST_DIRECTORY`, `ALLOWED_ORIGINS`
 
-- **Backend Service**: FastAPI application with persistent volume for data storage
-- **Frontend Service**: Static React build served via Nginx
-- **Environment Variables**: Configured per service in Railway dashboard
-- **Health Checks**: Automatic monitoring with `/health` endpoint
+**Frontend Service:**
+- Dockerfile: `frontend/Dockerfile`
+- Health Check: `/`
+- Build Args: `VITE_API_BASE_URL`, `VITE_API_TIMEOUT`
 
-### Backend Configuration
+**Deployment:**
+1. Create Railway project and connect GitHub repository
+2. Deploy backend service with environment variables and volume
+3. Deploy frontend service with `VITE_API_BASE_URL` pointing to backend
+4. Update backend `ALLOWED_ORIGINS` with frontend URL
 
-**Service Settings:**
-- Dockerfile Path: `/Dockerfile`
-- Health Check Path: `/health`
-- Persistent Volume: Mounted at `/app/data` (20GB)
-
-**Environment Variables:**
-```bash
-OPENAI_API_KEY=your_key_here
-DATABASE_URL=sqlite:////app/data/app.db
-CHROMA_PERSIST_DIRECTORY=/app/data/chroma
-APP_ENV=production
-DEBUG=false
-ALLOWED_ORIGINS=https://your-frontend-url.railway.app
-```
-
-### Frontend Configuration
-
-**Service Settings:**
-- Root Directory: `/` (builds from repo root with frontend Dockerfile)
-- Dockerfile Path: `frontend/Dockerfile`
-- Health Check Path: `/`
-
-**Build Arguments (set as Environment Variables):**
-```bash
-VITE_API_BASE_URL=https://your-backend-url.railway.app
-VITE_API_TIMEOUT=30000
-```
-
-> **Important**: Vite environment variables must be set as build-time variables in Railway. The Dockerfile uses `ARG` and `ENV` to pass these values during the build phase.
-
-### Deployment Steps
-
-1. **Create Railway Project**
-   - Sign up at [railway.app](https://railway.app)
-   - Connect your GitHub repository
-
-2. **Deploy Backend**
-   - Create a new service from repo
-   - Set Dockerfile path: `/Dockerfile`
-   - Add environment variables
-   - Create and mount a volume at `/app/data`
-   - Deploy and note the backend URL
-
-3. **Deploy Frontend**
-   - Create a new service from same repo
-   - Set Dockerfile path: `frontend/Dockerfile`
-   - Set Root Directory: `/`
-   - Add `VITE_API_BASE_URL` with backend URL
-   - Deploy and note the frontend URL
-
-4. **Update Backend CORS**
-   - Add frontend URL to backend's `ALLOWED_ORIGINS`
-   - Redeploy backend
-
-5. **Verify Deployment**
-   - Visit frontend URL
-   - Check that dashboard loads
-   - Test document upload and Q&A functionality
-
-### Cost Management
-
-After evaluation/demonstration, you can:
-- **Pause services** in Railway dashboard to stop billing
-- **Delete services** if no longer needed
-- **Use Railway's free tier** for hobby projects (with limitations)
+**Note**: Vite environment variables must be set before build (using `ARG` in Dockerfile).
 
 ---
 
 ## 🔍 Troubleshooting
 
-### Common Issues
+**Missing API Key Error:**
+```bash
+# Ensure .env contains OPENAI_API_KEY
+OPENAI_API_KEY=sk-your-actual-key
+```
 
-#### 1. **Pydantic Validation Error: `openai_api_key Field required`**
-- **Cause**: Missing or invalid `OPENAI_API_KEY` in environment variables
-- **Solution**:
-  ```bash
-  # Verify .env file exists and contains:
-  OPENAI_API_KEY=sk-your-actual-key
+**CORS Errors:**
+```bash
+# Add frontend URL to backend ALLOWED_ORIGINS
+ALLOWED_ORIGINS=http://localhost:5173,https://your-frontend-url.railway.app
+```
 
-  # For Docker:
-  docker-compose down
-  docker-compose up --build
-  ```
+**Frontend "Loading..." Forever:**
+- Check browser console for network errors
+- Verify `VITE_API_BASE_URL` is set correctly
+- For Railway: ensure it's a build variable (not runtime)
+- Clear browser cache (Ctrl+Shift+R)
 
-#### 2. **CORS Errors in Browser Console**
-- **Cause**: Frontend URL not in backend's `ALLOWED_ORIGINS`
-- **Solution**:
-  ```bash
-  # Update backend .env:
-  ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,https://your-frontend-url.railway.app
-  ```
-
-#### 3. **Railway Health Check Failures**
-- **Cause**: Incorrect health check path or port binding
-- **Solution**:
-  - Backend health check: `/health`
-  - Frontend health check: `/`
-  - Ensure backend binds to `0.0.0.0:8000`
-  - Check Railway logs for startup errors
-
-#### 4. **Frontend Shows "Loading..." Forever**
-- **Cause**: Frontend can't connect to backend API
-- **Solution**:
-  - Check browser console for network errors
-  - Verify `VITE_API_BASE_URL` is set correctly
-  - For Railway: Ensure it's set as a **build variable**, not runtime variable
-  - Clear browser cache and hard refresh (Ctrl+Shift+R)
-
-#### 5. **ChromaDB Errors on Startup**
-- **Cause**: Corrupted ChromaDB index or permission issues
-- **Solution**:
-  ```bash
-  # Delete and recreate ChromaDB directory
-  rm -rf data/chroma
-  mkdir -p data/chroma
-
-  # Restart application
-  ```
-
-#### 6. **Docker Build Fails with "COPY failed"**
-- **Cause**: Building frontend Dockerfile from wrong context
-- **Solution**:
-  ```bash
-  # Frontend Dockerfile must be built from repo root:
-  docker build -f frontend/Dockerfile .
-
-  # NOT from frontend directory:
-  # cd frontend && docker build .  # ❌ Wrong
-  ```
+**Railway Health Check Failures:**
+- Backend health check path: `/health`
+- Frontend health check path: `/`
+- Ensure backend binds to `0.0.0.0:8000`
 
 ---
 
 ## 📝 API Documentation
 
-Once the backend is running, interactive API documentation is available at:
-
+Interactive API documentation available at:
 - **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
 - **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
-### Key API Endpoints
+**Key Endpoints:**
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/health` | GET | Health check |
-| `/api/v1/docs` | GET | List all documents |
+| `/api/v1/docs` | GET | List documents |
 | `/api/v1/docs/upload` | POST | Upload document |
 | `/api/v1/docs/{doc_id}` | DELETE | Delete document |
-| `/api/v1/qa/ask` | POST | Ask a question |
-| `/api/v1/chat/sessions` | GET | List chat sessions |
-| `/api/v1/chat/sessions` | POST | Create chat session |
-| `/api/v1/chat/sessions/{session_id}/messages` | GET | Get session messages |
-| `/api/v1/chat/sessions/{session_id}/messages` | POST | Send chat message |
-| `/api/v1/system/storage` | GET | Get storage statistics |
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Development Guidelines
-
-- Follow PEP 8 for Python code
-- Use TypeScript for all frontend code
-- Write tests for new features
-- Update documentation as needed
-- Use conventional commits format
-
-See [CLAUDE.md](CLAUDE.md) for detailed development standards and best practices.
+| `/api/v1/qa/ask` | POST | Ask question |
+| `/api/v1/chat/sessions` | GET/POST | Manage chat sessions |
+| `/api/v1/chat/sessions/{session_id}/messages` | GET/POST | Session messages |
+| `/api/v1/system/storage` | GET | Storage statistics |
 
 ---
 
@@ -528,15 +266,6 @@ See [CLAUDE.md](CLAUDE.md) for detailed development standards and best practices
 
 ---
 
-## 🙏 Acknowledgments
+## 📄 License
 
-- [LangChain](https://python.langchain.com/) - LLM application framework
-- [ChromaDB](https://www.trychroma.com/) - Vector database
-- [FastAPI](https://fastapi.tiangolo.com/) - Modern Python web framework
-- [OpenAI](https://openai.com/) - GPT models
-- [Railway](https://railway.app/) - Deployment platform
-- [Vite](https://vitejs.dev/) - Frontend build tool
-
----
-
-**Built with ❤️ for efficient knowledge management**
+MIT License - see [LICENSE](LICENSE) file for details.
