@@ -2,6 +2,14 @@
 # Build stage
 FROM node:20-alpine AS builder
 
+# Accept build arguments
+ARG VITE_API_BASE_URL
+ARG VITE_API_TIMEOUT=30000
+
+# Set as environment variables for Vite build
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_API_TIMEOUT=$VITE_API_TIMEOUT
+
 WORKDIR /app
 
 # Copy package files from frontend directory
