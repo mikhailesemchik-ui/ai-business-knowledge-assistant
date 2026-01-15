@@ -209,16 +209,19 @@ const Chat: React.FC = () => {
               <button
                 onClick={handleNewChat}
                 disabled={createSessionMutation.isPending}
+                aria-label="Start a new chat session"
                 className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-black font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-lg">add</span>
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                 New Chat
               </button>
               <button
                 onClick={() => setShowDocSelector(!showDocSelector)}
+                aria-label={showDocSelector ? "Hide document selector" : "Show document selector"}
+                aria-expanded={showDocSelector}
                 className="px-4 py-2 rounded-full border border-border-light dark:border-border-dark hover:border-primary text-text-main transition-colors text-sm font-medium flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-lg">
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">
                   {showDocSelector ? "visibility_off" : "tune"}
                 </span>
                 Documents ({selectedDocIds.length}/{indexedCount})
@@ -229,7 +232,7 @@ const Chat: React.FC = () => {
         </header>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto mb-6">
+        <div className="flex-1 overflow-y-auto mb-6" role="log" aria-live="polite" aria-label="Chat messages">
           <div className="max-w-4xl mx-auto">
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-20">

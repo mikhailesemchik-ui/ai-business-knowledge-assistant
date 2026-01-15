@@ -11,9 +11,7 @@ from app.storage.vectorstore import VectorStoreManager
 @pytest.fixture
 def mock_embeddings():
     """Create mock OpenAI embeddings."""
-    with patch(
-        "app.storage.vectorstore.OpenAIEmbeddings"
-    ) as mock_class:
+    with patch("app.storage.vectorstore.OpenAIEmbeddings") as mock_class:
         mock_instance = MagicMock()
         # Return deterministic embeddings for testing
         mock_instance.embed_documents.return_value = [

@@ -73,6 +73,22 @@ class RAGPipeline:
 
         return chunks
 
+    async def delete_document(self, doc_id: UUID) -> bool:
+        """
+        Delete all chunks for a document from the vector store.
+
+        Args:
+            doc_id: Document UUID to delete
+
+        Returns:
+            True if deletion was successful
+
+        Raises:
+            ValueError: If vector store is not initialized
+        """
+        self.vector_store.delete_by_doc_id(str(doc_id))
+        return True
+
     async def index_document(
         self,
         doc_id: UUID,
@@ -128,9 +144,7 @@ class RAGPipeline:
             }
             # Add page number if available
             if "pages" in parse_metadata and i < len(parse_metadata["pages"]):
-                metadata["page_number"] = parse_metadata["pages"][i].get(
-                    "page_number"
-                )
+                metadata["page_number"] = parse_metadata["pages"][i].get("page_number")
             metadatas.append(metadata)
 
         # Add to vector store
@@ -201,9 +215,7 @@ class RAGPipeline:
             answer=answer, sources=sources, processing_time=processing_time
         )
 
-    def _build_prompt(
-        self, question: str, contexts: list[dict[str, Any]]
-    ) -> str:
+    def _build_prompt(self, question: str, contexts: list[dict[str, Any]]) -> str:
         """
         Build prompt with retrieved contexts.
 
@@ -223,11 +235,14 @@ class RAGPipeline:
 
         contexts_text = "\n\n---\n\n".join(context_parts)
 
-        prompt = f"""You are a helpful assistant answering questions based on company documents.
-Use ONLY the information provided in the context below. If the answer cannot be found in the context,
-say "I don't have enough information to answer this question based on the available documents."
+        prompt = f"""You are a helpful assistant answering questions based on provided documents.
 
-Do not make up information or use knowledge outside of the provided context.
+Instructions:
+1. Answer the question using the context provided below
+2. Synthesize information from multiple sources when relevant
+3. If the context contains partial or related information, use it to provide the best possible answer
+4. Only say you don't have enough information if the context is completely unrelated to the question
+5. When citing information, mention which source it came from
 
 Context:
 {contexts_text}
@@ -242,18 +257,24 @@ Answer:"""
         self, retrieved_chunks: list[dict[str, Any]]
     ) -> list[SourceReference]:
         """
-        Convert retrieved chunks to SourceReference objects.
+        Convert retrieved chunks to deduplicated SourceReference objects.
+
+        Multiple chunks from the same document are consolidated into a single
+        source reference with the highest relevance score.
 
         Args:
             retrieved_chunks: List of retrieved chunk dicts
 
         Returns:
-            List of SourceReference objects
+            List of deduplicated SourceReference objects sorted by relevance
         """
-        sources = []
+        # Group chunks by doc_id, keeping the best one per document
+        doc_sources: dict[str, SourceReference] = {}
+
         for chunk in retrieved_chunks:
             metadata = chunk["metadata"]
-            doc_id = UUID(metadata["doc_id"])
+            doc_id_str = metadata["doc_id"]
+            doc_id = UUID(doc_id_str)
             doc_name = metadata.get("doc_name", "Unknown")
             chunk_text = chunk["document"][:500]  # Limit to 500 chars
 
@@ -262,13 +283,28 @@ Answer:"""
             distance = chunk["distance"]
             relevance_score = max(0.0, min(1.0, 1.0 - distance))
 
-            source = SourceReference(
-                doc_id=doc_id,
-                doc_name=doc_name,
-                chunk_text=chunk_text,
-                page_number=metadata.get("page_number"),
-                relevance_score=relevance_score,
-            )
-            sources.append(source)
+            # Keep the source with highest relevance score for each document
+            if doc_id_str not in doc_sources:
+                doc_sources[doc_id_str] = SourceReference(
+                    doc_id=doc_id,
+                    doc_name=doc_name,
+                    chunk_text=chunk_text,
+                    page_number=metadata.get("page_number"),
+                    relevance_score=relevance_score,
+                )
+            elif relevance_score > doc_sources[doc_id_str].relevance_score:
+                # Update with more relevant chunk from same document
+                doc_sources[doc_id_str] = SourceReference(
+                    doc_id=doc_id,
+                    doc_name=doc_name,
+                    chunk_text=chunk_text,
+                    page_number=metadata.get("page_number"),
+                    relevance_score=relevance_score,
+                )
 
-        return sources
+        # Return deduplicated sources sorted by relevance (highest first)
+        return sorted(
+            doc_sources.values(),
+            key=lambda s: s.relevance_score,
+            reverse=True,
+        )

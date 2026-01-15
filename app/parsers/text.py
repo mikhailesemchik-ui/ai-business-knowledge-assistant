@@ -43,8 +43,7 @@ class TextParser(BaseParser):
                     continue
 
             raise ValueError(
-                f"Failed to decode text file with common encodings: "
-                f"{file_path}"
+                f"Failed to decode text file with common encodings: {file_path}"
             )
         except Exception as e:
             if isinstance(e, ValueError):

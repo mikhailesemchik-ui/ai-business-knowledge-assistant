@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.api.auth import verify_api_key
 from app.deps import get_chat_repository
 from app.storage.chat_repo import ChatRepository
 from app.storage.models import (
@@ -91,9 +92,7 @@ async def get_session(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(
-            f"Failed to get session {session_id}: {e}", exc_info=True
-        )
+        logger.error(f"Failed to get session {session_id}: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get session: {str(e)}",
@@ -193,6 +192,7 @@ async def update_title(
     "/sessions/{session_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete chat session",
+    dependencies=[Depends(verify_api_key)],
 )
 async def delete_session(
     session_id: str,

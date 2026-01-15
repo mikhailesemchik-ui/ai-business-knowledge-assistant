@@ -1,9 +1,9 @@
-"""Parser for PDF documents using PyPDF2."""
+"""Parser for PDF documents using pypdf."""
 
 from pathlib import Path
 from typing import Any
 
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from app.parsers.base import BaseParser
 
@@ -39,9 +39,7 @@ class PDFParser(BaseParser):
             full_text = "\n\n".join(text_parts)
 
             if not full_text.strip():
-                raise ValueError(
-                    f"No extractable text found in PDF: {file_path}"
-                )
+                raise ValueError(f"No extractable text found in PDF: {file_path}")
 
             return full_text
 
@@ -75,16 +73,12 @@ class PDFParser(BaseParser):
             for i, page in enumerate(reader.pages):
                 page_text = page.extract_text()
                 if page_text:
-                    pages.append(
-                        {"page_number": i + 1, "content": page_text}
-                    )
+                    pages.append({"page_number": i + 1, "content": page_text})
 
             full_text = "\n\n".join(p["content"] for p in pages)
 
             if not full_text.strip():
-                raise ValueError(
-                    f"No extractable text found in PDF: {file_path}"
-                )
+                raise ValueError(f"No extractable text found in PDF: {file_path}")
 
             return {
                 "content": full_text,

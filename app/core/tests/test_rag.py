@@ -219,11 +219,13 @@ def test_format_sources(rag_pipeline):
 
 def test_format_sources_converts_distance_to_score(rag_pipeline):
     """Test that distance is converted to relevance score."""
+    doc_id_1 = str(uuid4())
+    doc_id_2 = str(uuid4())
     chunks = [
         {
             "document": "Content",
             "metadata": {
-                "doc_id": str(uuid4()),
+                "doc_id": doc_id_1,
                 "doc_name": "test.pdf",
             },
             "distance": 0.0,  # Perfect match
@@ -231,7 +233,7 @@ def test_format_sources_converts_distance_to_score(rag_pipeline):
         {
             "document": "Content",
             "metadata": {
-                "doc_id": str(uuid4()),
+                "doc_id": doc_id_2,
                 "doc_name": "test2.pdf",
             },
             "distance": 1.0,  # Poor match
@@ -240,5 +242,126 @@ def test_format_sources_converts_distance_to_score(rag_pipeline):
 
     sources = rag_pipeline._format_sources(chunks)
 
-    # Lower distance should give higher score
+    # Results are sorted by relevance (highest first)
+    # Lower distance = higher score, so test.pdf should be first
+    assert sources[0].doc_name == "test.pdf"
     assert sources[0].relevance_score > sources[1].relevance_score
+
+
+def test_format_sources_deduplicates_by_doc_id(rag_pipeline):
+    """Test that multiple chunks from same document are deduplicated."""
+    doc_id = str(uuid4())
+    chunks = [
+        {
+            "document": "First chunk content",
+            "metadata": {
+                "doc_id": doc_id,
+                "doc_name": "report.pdf",
+                "page_number": 1,
+            },
+            "distance": 0.3,
+        },
+        {
+            "document": "Second chunk content",
+            "metadata": {
+                "doc_id": doc_id,
+                "doc_name": "report.pdf",
+                "page_number": 2,
+            },
+            "distance": 0.1,  # Better match
+        },
+        {
+            "document": "Third chunk content",
+            "metadata": {
+                "doc_id": doc_id,
+                "doc_name": "report.pdf",
+                "page_number": 3,
+            },
+            "distance": 0.5,
+        },
+    ]
+
+    sources = rag_pipeline._format_sources(chunks)
+
+    # Should only return one source for this document
+    assert len(sources) == 1
+    assert sources[0].doc_name == "report.pdf"
+    # Should keep the chunk with best relevance (lowest distance = 0.1)
+    assert sources[0].chunk_text == "Second chunk content"
+    assert sources[0].relevance_score == pytest.approx(0.9)
+
+
+def test_format_sources_keeps_best_from_each_document(rag_pipeline):
+    """Test deduplication keeps highest relevance source per document."""
+    doc_id_1 = str(uuid4())
+    doc_id_2 = str(uuid4())
+    chunks = [
+        {
+            "document": "Doc1 chunk A",
+            "metadata": {"doc_id": doc_id_1, "doc_name": "doc1.pdf"},
+            "distance": 0.4,
+        },
+        {
+            "document": "Doc2 chunk A",
+            "metadata": {"doc_id": doc_id_2, "doc_name": "doc2.pdf"},
+            "distance": 0.2,
+        },
+        {
+            "document": "Doc1 chunk B (better)",
+            "metadata": {"doc_id": doc_id_1, "doc_name": "doc1.pdf"},
+            "distance": 0.1,  # Best for doc1
+        },
+        {
+            "document": "Doc2 chunk B",
+            "metadata": {"doc_id": doc_id_2, "doc_name": "doc2.pdf"},
+            "distance": 0.3,
+        },
+    ]
+
+    sources = rag_pipeline._format_sources(chunks)
+
+    # Should return 2 sources (one per document)
+    assert len(sources) == 2
+
+    # Sources should be sorted by relevance (highest first)
+    # doc1 best: 0.1 distance = 0.9 score
+    # doc2 best: 0.2 distance = 0.8 score
+    assert sources[0].doc_name == "doc1.pdf"
+    assert sources[0].chunk_text == "Doc1 chunk B (better)"
+    assert sources[1].doc_name == "doc2.pdf"
+    assert sources[1].chunk_text == "Doc2 chunk A"
+
+
+@pytest.mark.asyncio
+async def test_delete_document_success(rag_pipeline, mock_vector_store):
+    """Test successful document deletion from vector store."""
+    doc_id = uuid4()
+
+    result = await rag_pipeline.delete_document(doc_id)
+
+    assert result is True
+    mock_vector_store.delete_by_doc_id.assert_called_once_with(str(doc_id))
+
+
+@pytest.mark.asyncio
+async def test_delete_document_calls_vector_store(rag_pipeline, mock_vector_store):
+    """Test that delete_document passes correct doc_id to vector store."""
+    doc_id = uuid4()
+
+    await rag_pipeline.delete_document(doc_id)
+
+    # Verify the doc_id is converted to string
+    call_args = mock_vector_store.delete_by_doc_id.call_args
+    assert call_args[0][0] == str(doc_id)
+
+
+@pytest.mark.asyncio
+async def test_delete_document_propagates_errors(rag_pipeline, mock_vector_store):
+    """Test that errors from vector store are propagated."""
+    mock_vector_store.delete_by_doc_id.side_effect = ValueError(
+        "Collection not initialized"
+    )
+    doc_id = uuid4()
+
+    with pytest.raises(ValueError, match="Collection not initialized"):
+        await rag_pipeline.delete_document(doc_id)

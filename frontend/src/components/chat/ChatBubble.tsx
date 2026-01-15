@@ -98,9 +98,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border-light dark:border-border-dark">
             <button
               onClick={handleCopy}
+              aria-label={copied ? "Text copied to clipboard" : "Copy response to clipboard"}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-xs text-text-secondary hover:text-text-main"
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 {copied ? "check" : "content_copy"}
               </span>
               <span>{copied ? "Copied!" : "Copy"}</span>
@@ -109,9 +110,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
             {onRegenerate && (
               <button
                 onClick={onRegenerate}
+                aria-label="Regenerate response"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-xs text-text-secondary hover:text-text-main"
               >
-                <span className="material-symbols-outlined text-[16px]">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   refresh
                 </span>
                 <span>Regenerate</span>
@@ -123,9 +125,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
             <button
               onClick={() => handleFeedback("positive")}
               className="p-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-text-secondary hover:text-text-main"
-              title="Good response"
+              aria-label="Good response"
             >
-              <span className="material-symbols-outlined text-[18px]">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 thumb_up
               </span>
             </button>
@@ -133,9 +135,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
             <button
               onClick={() => handleFeedback("negative")}
               className="p-1.5 rounded-lg hover:bg-background-light dark:hover:bg-background-dark transition-colors text-text-secondary hover:text-text-main"
-              title="Bad response"
+              aria-label="Bad response"
             >
-              <span className="material-symbols-outlined text-[18px]">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 thumb_down
               </span>
             </button>

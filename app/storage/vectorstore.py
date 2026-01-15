@@ -9,9 +9,7 @@ from langchain_openai import OpenAIEmbeddings
 class VectorStoreManager:
     """Manager for Chroma vector store operations."""
 
-    def __init__(
-        self, persist_directory: str, collection_name: str = "documents"
-    ):
+    def __init__(self, persist_directory: str, collection_name: str = "documents"):
         """
         Initialize vector store manager.
 

@@ -93,8 +93,7 @@ async def upload_document(
             )
 
             logger.info(
-                f"Document indexed successfully: {doc_id} "
-                f"({chunk_count} chunks)"
+                f"Document indexed successfully: {doc_id} ({chunk_count} chunks)"
             )
 
             return DocumentUploadResponse(

@@ -31,8 +31,7 @@ def get_parser(file_type: str) -> BaseParser:
     if file_type_lower not in parsers:
         supported = ", ".join(parsers.keys())
         raise ValueError(
-            f"Unsupported file type: {file_type}. "
-            f"Supported types: {supported}"
+            f"Unsupported file type: {file_type}. Supported types: {supported}"
         )
 
     return parsers[file_type_lower]()

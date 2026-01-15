@@ -12,14 +12,14 @@ ENV VITE_API_TIMEOUT=$VITE_API_TIMEOUT
 
 WORKDIR /app
 
-# Copy package files from frontend directory
-COPY frontend/package*.json ./
+# Copy package files
+COPY package*.json ./
 
 # Install dependencies
 RUN npm ci
 
-# Copy source code from frontend directory
-COPY frontend/ .
+# Copy source code
+COPY . .
 
 # Build the application
 RUN npm run build
@@ -30,8 +30,8 @@ FROM nginx:alpine
 # Copy built files from builder
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration from frontend directory
-COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Expose port
 EXPOSE 80

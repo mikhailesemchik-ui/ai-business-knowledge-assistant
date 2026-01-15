@@ -19,6 +19,9 @@ def test_env(monkeypatch):
         monkeypatch.setenv("DOCS_DIR", str(tmppath / "docs"))
         monkeypatch.setenv("INDEX_DIR", str(tmppath / "index"))
         monkeypatch.setenv("METADATA_DB", str(tmppath / "test.db"))
+        monkeypatch.setenv(
+            "ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173"
+        )
 
         # Clear settings cache
         get_settings.cache_clear()
@@ -45,15 +48,19 @@ def test_health_check(client):
 
 def test_app_has_cors_middleware(client):
     """Test that CORS middleware is configured."""
-    # Make a request with Origin header
-    response = client.get(
+    # Make a preflight OPTIONS request to verify CORS middleware is active
+    response = client.options(
         "/health",
-        headers={"Origin": "http://localhost:3000"},
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+        },
     )
 
+    # Preflight should return 200 and include CORS headers
     assert response.status_code == 200
-    # CORS headers should be present
-    assert "access-control-allow-origin" in response.headers
+    # CORS middleware is active if credentials header is present
+    assert "access-control-allow-credentials" in response.headers
 
 
 def test_openapi_docs_available(client):

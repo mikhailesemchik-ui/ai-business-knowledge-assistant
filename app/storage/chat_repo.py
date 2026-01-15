@@ -185,9 +185,7 @@ class ChatRepository:
             )
             await db.commit()
 
-    async def update_session_title(
-        self, session_id: UUID, title: str
-    ) -> None:
+    async def update_session_title(self, session_id: UUID, title: str) -> None:
         """
         Update session title.
 
@@ -294,9 +292,7 @@ class ChatRepository:
                         from app.storage.models import SourceReference
 
                         sources_data = json.loads(row[4])
-                        sources = [
-                            SourceReference(**s) for s in sources_data
-                        ]
+                        sources = [SourceReference(**s) for s in sources_data]
 
                     messages.append(
                         ChatMessage(

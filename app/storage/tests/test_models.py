@@ -247,9 +247,7 @@ def test_answer_response():
 
 def test_answer_response_empty_sources():
     """Test AnswerResponse with no sources."""
-    response = AnswerResponse(
-        answer="I don't have enough information.", sources=[]
-    )
+    response = AnswerResponse(answer="I don't have enough information.", sources=[])
 
     assert len(response.sources) == 0
 
@@ -277,9 +275,7 @@ def test_document_chunk_default_metadata():
     """Test DocumentChunk with default metadata."""
     doc_id = uuid4()
 
-    chunk = DocumentChunk(
-        doc_id=doc_id, content="Test content", chunk_index=0
-    )
+    chunk = DocumentChunk(doc_id=doc_id, content="Test content", chunk_index=0)
 
     assert chunk.metadata == {}
     assert chunk.page_number is None

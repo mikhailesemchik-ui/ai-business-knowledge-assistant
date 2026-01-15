@@ -113,9 +113,7 @@ class DocumentRepository:
                     return self._row_to_metadata(row)
         return None
 
-    async def list_all(
-        self, skip: int = 0, limit: int = 100
-    ) -> list[DocumentMetadata]:
+    async def list_all(self, skip: int = 0, limit: int = 100) -> list[DocumentMetadata]:
         """
         List all documents with pagination.
 

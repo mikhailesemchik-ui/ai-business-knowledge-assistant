@@ -30,9 +30,7 @@ class DOCXParser(BaseParser):
             paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
 
             if not paragraphs:
-                raise ValueError(
-                    f"No text content found in DOCX: {file_path}"
-                )
+                raise ValueError(f"No text content found in DOCX: {file_path}")
 
             return "\n".join(paragraphs)
 
@@ -62,9 +60,7 @@ class DOCXParser(BaseParser):
             paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
 
             if not paragraphs:
-                raise ValueError(
-                    f"No text content found in DOCX: {file_path}"
-                )
+                raise ValueError(f"No text content found in DOCX: {file_path}")
 
             full_text = "\n".join(paragraphs)
 

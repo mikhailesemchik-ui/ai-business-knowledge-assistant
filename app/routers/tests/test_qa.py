@@ -277,6 +277,6 @@ def test_ask_question_multiple_sources(client, mock_rag):
     data = response.json()
     assert len(data["sources"]) == 5
     # Sources should be in relevance order
-    assert data["sources"][0]["relevance_score"] >= data["sources"][-1][
-        "relevance_score"
-    ]
+    assert (
+        data["sources"][0]["relevance_score"] >= data["sources"][-1]["relevance_score"]
+    )

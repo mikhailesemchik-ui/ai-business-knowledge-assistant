@@ -25,17 +25,11 @@ class DocumentMetadata(BaseModel):
     original_filename: str = Field(..., min_length=1, max_length=255)
     file_type: str = Field(..., min_length=1, max_length=10)
     file_size: int = Field(..., gt=0)
-    upload_date: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    upload_date: datetime = Field(default_factory=lambda: datetime.now(UTC))
     chunk_count: int = Field(default=0, ge=0)
     is_indexed: bool = Field(default=False)
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
-    updated_at: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     model_config = ConfigDict(from_attributes=True)
 

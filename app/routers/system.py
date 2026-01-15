@@ -4,6 +4,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.api.auth import verify_api_key
 from app.core.rag import RAGPipeline
 from app.deps import get_rag_pipeline
 
@@ -39,6 +40,7 @@ async def get_system_stats(
     "/reset-vector-store",
     summary="Reset vector store",
     description="Clear all chunks from the vector store (documents remain uploaded)",
+    dependencies=[Depends(verify_api_key)],
 )
 async def reset_vector_store(
     rag: RAGPipeline = Depends(get_rag_pipeline),
