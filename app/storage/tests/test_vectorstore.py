@@ -14,9 +14,8 @@ def mock_embeddings():
     with patch("app.storage.vectorstore.OpenAIEmbeddings") as mock_class:
         mock_instance = MagicMock()
         # Return deterministic embeddings for testing
-        mock_instance.embed_documents.return_value = [
-            [0.1, 0.2, 0.3],
-            [0.4, 0.5, 0.6],
+        mock_instance.embed_documents.side_effect = lambda texts: [
+            [0.1, 0.2, 0.3] for _ in texts
         ]
         mock_instance.embed_query.return_value = [0.1, 0.2, 0.3]
         mock_class.return_value = mock_instance
@@ -24,7 +23,7 @@ def mock_embeddings():
 
 
 @pytest.fixture
-def vector_store():
+def vector_store(mock_embeddings):
     """Create temporary vector store."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(

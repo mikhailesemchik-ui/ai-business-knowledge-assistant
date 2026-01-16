@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import status
@@ -19,35 +20,55 @@ async def test_env(tmp_path, monkeypatch):
     monkeypatch.setenv("INDEX_DIR", str(tmppath / "index"))
     monkeypatch.setenv("METADATA_DB", str(tmppath / "test.db"))
 
-    # Clear settings cache
-    from app.config import get_settings
+    with (
+        patch("app.storage.vectorstore.OpenAIEmbeddings") as mock_embeddings,
+        patch("app.core.llm.ChatOpenAI") as mock_chat_openai,
+    ):
+        embeddings_instance = MagicMock()
+        embeddings_instance.embed_documents.side_effect = lambda texts: [
+            [0.1, 0.2, 0.3] for _ in texts
+        ]
+        embeddings_instance.embed_query.return_value = [0.1, 0.2, 0.3]
+        mock_embeddings.return_value = embeddings_instance
 
-    get_settings.cache_clear()
+        llm_instance = MagicMock()
+        llm_instance.invoke.return_value = MagicMock(content="mock response")
 
-    # Clear dependency caches
-    from app.deps import (
-        get_document_repository,
-        get_llm_client,
-        get_rag_pipeline,
-        get_vector_store,
-    )
+        async def mock_ainvoke(_prompt: str) -> MagicMock:
+            return MagicMock(content="mock response")
 
-    get_document_repository.cache_clear()
-    get_vector_store.cache_clear()
-    get_llm_client.cache_clear()
-    get_rag_pipeline.cache_clear()
+        llm_instance.ainvoke = mock_ainvoke
+        mock_chat_openai.return_value = llm_instance
 
-    # Initialize environment like lifespan does
-    settings = get_settings()
-    settings.docs_dir.mkdir(parents=True, exist_ok=True)
-    settings.index_dir.mkdir(parents=True, exist_ok=True)
-    Path(settings.metadata_db).parent.mkdir(parents=True, exist_ok=True)
+        # Clear settings cache
+        from app.config import get_settings
 
-    # Initialize database
-    repo = get_document_repository()
-    await repo.initialize()
+        get_settings.cache_clear()
 
-    yield tmppath
+        # Clear dependency caches
+        from app.deps import (
+            get_document_repository,
+            get_llm_client,
+            get_rag_pipeline,
+            get_vector_store,
+        )
+
+        get_document_repository.cache_clear()
+        get_vector_store.cache_clear()
+        get_llm_client.cache_clear()
+        get_rag_pipeline.cache_clear()
+
+        # Initialize environment like lifespan does
+        settings = get_settings()
+        settings.docs_dir.mkdir(parents=True, exist_ok=True)
+        settings.index_dir.mkdir(parents=True, exist_ok=True)
+        Path(settings.metadata_db).parent.mkdir(parents=True, exist_ok=True)
+
+        # Initialize database
+        repo = get_document_repository()
+        await repo.initialize()
+
+        yield tmppath
 
     # Cleanup - close all connections and clear caches
     try:
