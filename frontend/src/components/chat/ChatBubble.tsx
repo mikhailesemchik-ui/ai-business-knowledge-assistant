@@ -12,9 +12,14 @@ export interface ChatMessage {
 export interface ChatBubbleProps {
   message: ChatMessage;
   onRegenerate?: () => void;
+  onFeedback?: (feedbackType: "positive" | "negative") => void;
 }
 
-const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
+const ChatBubble: React.FC<ChatBubbleProps> = ({
+  message,
+  onRegenerate,
+  onFeedback,
+}) => {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
 
@@ -35,9 +40,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleFeedback = (type: "positive" | "negative") => {
-    // Placeholder for future feedback API integration
+  const handleFeedback = (feedbackType: "positive" | "negative") => {
+    if (onFeedback) {
+      onFeedback(feedbackType);
+    }
   };
 
   if (isUser) {
