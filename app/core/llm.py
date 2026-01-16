@@ -3,6 +3,7 @@
 from functools import lru_cache
 
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 
 class LLMClient:
@@ -16,8 +17,9 @@ class LLMClient:
             api_key: OpenAI API key
             model: Model name (default: gpt-4-turbo-preview)
         """
+        self._api_key = api_key
         self.llm = ChatOpenAI(
-            api_key=api_key,
+            api_key=SecretStr(api_key),
             model=model,
             temperature=0.0,  # Deterministic for factual answers
         )
@@ -36,7 +38,7 @@ class LLMClient:
         # Create a new instance with specified temperature if different
         if temperature != 0.0:
             llm = ChatOpenAI(
-                api_key=self.llm.openai_api_key,
+                api_key=SecretStr(self._api_key),
                 model=self.llm.model_name,
                 temperature=temperature,
             )
@@ -44,7 +46,10 @@ class LLMClient:
             llm = self.llm
 
         response = llm.invoke(prompt)
-        return response.content
+        content = response.content
+        if isinstance(content, list):
+            return str(content[0]) if content else ""
+        return str(content) if content else ""
 
     async def agenerate(self, prompt: str, temperature: float = 0.0) -> str:
         """
@@ -60,7 +65,7 @@ class LLMClient:
         # Create a new instance with specified temperature if different
         if temperature != 0.0:
             llm = ChatOpenAI(
-                api_key=self.llm.openai_api_key,
+                api_key=SecretStr(self._api_key),
                 model=self.llm.model_name,
                 temperature=temperature,
             )
@@ -68,7 +73,10 @@ class LLMClient:
             llm = self.llm
 
         response = await llm.ainvoke(prompt)
-        return response.content
+        content = response.content
+        if isinstance(content, list):
+            return str(content[0]) if content else ""
+        return str(content) if content else ""
 
 
 @lru_cache()

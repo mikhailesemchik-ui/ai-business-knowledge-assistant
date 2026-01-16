@@ -2,7 +2,9 @@
 
 from typing import Any, Optional
 
-from chromadb import Client, Settings as ChromaSettings
+import chromadb
+from chromadb import Settings as ChromaSettings
+from chromadb.api.models.Collection import Collection
 from langchain_openai import OpenAIEmbeddings
 
 
@@ -19,13 +21,13 @@ class VectorStoreManager:
         """
         self.persist_directory = persist_directory
         self.collection_name = collection_name
-        self.client: Optional[Client] = None
-        self.collection = None
+        self.client: Optional[chromadb.ClientAPI] = None
+        self.collection: Optional[Collection] = None
         self.embeddings = OpenAIEmbeddings()
 
     def initialize(self) -> None:
         """Initialize Chroma client and collection."""
-        self.client = Client(
+        self.client = chromadb.Client(
             ChromaSettings(
                 persist_directory=self.persist_directory,
                 is_persistent=True,
@@ -70,7 +72,10 @@ class VectorStoreManager:
 
         # Add to collection
         self.collection.add(
-            ids=ids, embeddings=embeddings, documents=texts, metadatas=metadatas
+            ids=ids,
+            embeddings=embeddings,  # type: ignore[arg-type]
+            documents=texts,
+            metadatas=metadatas,  # type: ignore[arg-type]
         )
 
         return ids
@@ -103,7 +108,7 @@ class VectorStoreManager:
 
         # Query collection
         results = self.collection.query(
-            query_embeddings=[query_embedding],
+            query_embeddings=[query_embedding],  # type: ignore[arg-type]
             n_results=k,
             where=filter_dict,
             include=["documents", "metadatas", "distances"],
@@ -111,13 +116,16 @@ class VectorStoreManager:
 
         # Format results
         formatted_results = []
-        if results["documents"] and results["documents"][0]:
-            for i in range(len(results["documents"][0])):
+        documents = results["documents"]
+        metadatas = results["metadatas"]
+        distances = results["distances"]
+        if documents and documents[0]:
+            for i in range(len(documents[0])):
                 formatted_results.append(
                     {
-                        "document": results["documents"][0][i],
-                        "metadata": results["metadatas"][0][i],
-                        "distance": results["distances"][0][i],
+                        "document": documents[0][i],
+                        "metadata": metadatas[0][i] if metadatas else None,  # type: ignore[index]
+                        "distance": distances[0][i] if distances else None,  # type: ignore[index]
                     }
                 )
 

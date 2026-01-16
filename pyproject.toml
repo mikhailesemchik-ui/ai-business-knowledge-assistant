@@ -1,7 +1,7 @@
 [project]
 name = "ai-business-knowledge-assistant"
 version = "0.1.0"
-description = "Add your description here"
+description = "RAG-based AI assistant for internal business documents with FastAPI, LangChain, and React"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

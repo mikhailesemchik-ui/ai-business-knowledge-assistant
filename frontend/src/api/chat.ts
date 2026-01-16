@@ -72,7 +72,7 @@ export const chatAPI = {
     sessionId: string,
     message: Omit<ChatMessage, "message_id" | "session_id" | "timestamp">
   ): Promise<ChatMessage> => {
-    const { data} = await apiClient.post<ChatMessage>(
+    const { data } = await apiClient.post<ChatMessage>(
       `/api/v1/chat/sessions/${sessionId}/messages`,
       message
     );

@@ -26,7 +26,7 @@ def mock_embeddings():
 @pytest.fixture
 def vector_store():
     """Create temporary vector store."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(
             persist_directory=tmpdir, collection_name="test_docs"
         )
@@ -41,13 +41,19 @@ def vector_store():
 
 def test_initialize_creates_collection(mock_embeddings):
     """Test that initialize creates collection."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir, "test_docs")
         store.initialize()
 
         assert store.client is not None
         assert store.collection is not None
         assert store.collection.name == "test_docs"
+
+        # Clean up for Windows
+        if store.client:
+            store.client.clear_system_cache()
+        store.client = None
+        store.collection = None
 
 
 def test_add_documents_success(vector_store, mock_embeddings):
@@ -75,7 +81,7 @@ def test_add_documents_mismatched_lengths(vector_store, mock_embeddings):
 
 def test_add_documents_not_initialized(mock_embeddings):
     """Test that add_documents fails if not initialized."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir)
         # Don't call initialize()
 
@@ -131,7 +137,7 @@ def test_similarity_search_empty_collection(vector_store, mock_embeddings):
 
 def test_similarity_search_not_initialized(mock_embeddings):
     """Test that similarity_search fails if not initialized."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir)
 
         with pytest.raises(ValueError, match="not initialized"):
@@ -162,7 +168,7 @@ def test_delete_by_doc_id(vector_store, mock_embeddings):
 
 def test_delete_by_doc_id_not_initialized(mock_embeddings):
     """Test that delete_by_doc_id fails if not initialized."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir)
 
         with pytest.raises(ValueError, match="not initialized"):
@@ -183,7 +189,7 @@ def test_get_collection_size(vector_store, mock_embeddings):
 
 def test_get_collection_size_not_initialized(mock_embeddings):
     """Test that get_collection_size fails if not initialized."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir)
 
         with pytest.raises(ValueError, match="not initialized"):
@@ -207,7 +213,7 @@ def test_reset_collection(vector_store, mock_embeddings):
 
 def test_reset_collection_not_initialized(mock_embeddings):
     """Test that reset_collection fails if not initialized."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         store = VectorStoreManager(tmpdir)
 
         with pytest.raises(ValueError, match="not initialized"):

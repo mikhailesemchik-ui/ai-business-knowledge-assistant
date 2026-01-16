@@ -7,6 +7,11 @@ import type { AxiosInstance, AxiosResponse } from "axios";
 import { env } from "../config/env";
 import type { ApiError } from "../types/api";
 
+interface EnhancedError extends Error {
+  status?: number;
+  originalError?: AxiosError<ApiError>;
+}
+
 // Create axios instance
 export const apiClient: AxiosInstance = axios.create({
   baseURL: env.apiBaseUrl,
@@ -59,9 +64,9 @@ apiClient.interceptors.response.use(
     });
 
     // Create user-friendly error
-    const enhancedError = new Error(errorMessage);
-    (enhancedError as any).status = error.response?.status;
-    (enhancedError as any).originalError = error;
+    const enhancedError: EnhancedError = new Error(errorMessage);
+    enhancedError.status = error.response?.status;
+    enhancedError.originalError = error;
 
     return Promise.reject(enhancedError);
   }

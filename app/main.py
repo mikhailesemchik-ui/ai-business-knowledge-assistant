@@ -66,7 +66,7 @@ app.add_middleware(
 
 
 @app.get("/health", tags=["health"])
-async def health_check():
+async def health_check() -> dict[str, str]:
     """
     Health check endpoint.
 

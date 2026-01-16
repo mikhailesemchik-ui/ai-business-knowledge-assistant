@@ -35,9 +35,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ message, onRegenerate }) => {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleFeedback = (type: "positive" | "negative") => {
-    console.log(`Feedback ${type} for message:`, message.id);
-    // TODO: Implement feedback API call
+    // Placeholder for future feedback API integration
   };
 
   if (isUser) {

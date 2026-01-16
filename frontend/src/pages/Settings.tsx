@@ -97,7 +97,7 @@ const Settings: React.FC = () => {
           } else {
             failCount++;
           }
-        } catch (error) {
+        } catch {
           failCount++;
         }
       }

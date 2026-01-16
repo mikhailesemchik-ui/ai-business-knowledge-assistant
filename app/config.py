@@ -60,4 +60,4 @@ def get_settings() -> Settings:
     Returns:
         Settings: Application settings singleton
     """
-    return Settings()
+    return Settings()  # type: ignore[call-arg]

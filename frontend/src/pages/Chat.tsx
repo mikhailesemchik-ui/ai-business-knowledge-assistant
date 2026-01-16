@@ -43,12 +43,6 @@ const Chat: React.FC = () => {
       const storageKey = `chat_session_${currentSessionId}_docs`;
       const savedSelection = localStorage.getItem(storageKey);
 
-      console.log('[Document Selection] Loading:', {
-        sessionId: currentSessionId,
-        savedSelection,
-        documentsCount: documents.length
-      });
-
       if (savedSelection) {
         try {
           const docIds = JSON.parse(savedSelection);
@@ -56,16 +50,14 @@ const Chat: React.FC = () => {
           const validDocIds = docIds.filter((id: string) =>
             documents?.some((d) => d.doc_id === id && d.is_indexed)
           );
-          console.log('[Document Selection] Loaded valid docs:', validDocIds);
-          setSelectedDocIds(validDocIds);
-        } catch (error) {
-          console.error("Failed to load document selection:", error);
-          setSelectedDocIds([]);
+          // Defer state update to avoid cascading renders
+          queueMicrotask(() => setSelectedDocIds(validDocIds));
+        } catch {
+          queueMicrotask(() => setSelectedDocIds([]));
         }
       } else {
         // New session - start with no documents selected
-        console.log('[Document Selection] No saved selection, starting empty');
-        setSelectedDocIds([]);
+        queueMicrotask(() => setSelectedDocIds([]));
       }
     }
   }, [currentSessionId, documents]);
@@ -76,11 +68,6 @@ const Chat: React.FC = () => {
     if (currentSessionId && hasLoadedSelectionRef.current === currentSessionId) {
       const storageKey = `chat_session_${currentSessionId}_docs`;
       localStorage.setItem(storageKey, JSON.stringify(selectedDocIds));
-      console.log('[Document Selection] Saved:', {
-        sessionId: currentSessionId,
-        selectedDocIds,
-        storageKey
-      });
     }
   }, [currentSessionId, selectedDocIds]);
 

@@ -174,7 +174,7 @@ class RAGPipeline:
         start_time = time.time()
 
         # Prepare filter if doc_ids provided
-        filter_dict = None
+        filter_dict: Optional[dict[str, Any]] = None
         if doc_ids:
             # Chroma expects doc_id as string
             doc_ids_str = [str(doc_id) for doc_id in doc_ids]

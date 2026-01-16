@@ -75,7 +75,7 @@ class PDFParser(BaseParser):
                 if page_text:
                     pages.append({"page_number": i + 1, "content": page_text})
 
-            full_text = "\n\n".join(p["content"] for p in pages)
+            full_text = "\n\n".join(str(p["content"]) for p in pages)
 
             if not full_text.strip():
                 raise ValueError(f"No extractable text found in PDF: {file_path}")
