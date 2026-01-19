@@ -5,7 +5,7 @@
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do not** open a public issue
-2. Email the maintainers directly with details
+2. Use [GitHub Security Advisories](https://github.com/mikhailesemchik-ui/ai-business-knowledge-assistant/security/advisories/new) to report privately
 3. Include steps to reproduce if possible
 4. Allow reasonable time for a fix before disclosure
 

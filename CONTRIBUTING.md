@@ -6,15 +6,15 @@ Thank you for your interest in contributing to the AI Business Knowledge Assista
 
 ### Prerequisites
 
-- Python 3.11+
+- Python 3.13+
 - [UV](https://github.com/astral-sh/uv) package manager
-- Node.js 18+ (for frontend)
+- Node.js 20+ (for frontend)
 
 ### Development Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/ai-business-knowledge-assistant.git
+git clone https://github.com/mikhailesemchik-ui/ai-business-knowledge-assistant.git
 cd ai-business-knowledge-assistant
 
 # Install backend dependencies
