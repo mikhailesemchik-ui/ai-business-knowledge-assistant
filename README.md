@@ -22,12 +22,24 @@ docker compose up --build
 
 ## 📸 Screenshots
 
-| | |
-|:--:|:--:|
-| ![Dashboard](docs/images/dashboard.png) | ![Q&A Chat](docs/images/qa-chat.png) |
-| *Dashboard with stats and recent Q&A* | *AI-powered Q&A with source citations* |
-| ![Upload](docs/images/upload.png) | ![Knowledge Base](docs/images/knowledge-base.png) |
-| *Drag-and-drop document upload* | *Document library with search and filters* |
+<table>
+  <tr>
+    <td><img src="docs/images/dashboard.png" alt="Dashboard" width="480"/></td>
+    <td><img src="docs/images/qa-chat.png" alt="Q&A Chat" width="480"/></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Dashboard with stats and recent Q&A</em></td>
+    <td align="center"><em>AI-powered Q&A with source citations</em></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/upload.png" alt="Upload Documents" width="480"/></td>
+    <td><img src="docs/images/knowledge-base.png" alt="Knowledge Base" width="480"/></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Drag-and-drop document upload</em></td>
+    <td align="center"><em>Document library with search and filters</em></td>
+  </tr>
+</table>
 
 <details>
 <summary>More screenshots</summary>
@@ -125,9 +137,10 @@ npm run dev
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
 | `OPENAI_API_KEY` | OpenAI API key | - | Yes |
-| `DATABASE_URL` | SQLite path | `sqlite:///./data/app.db` | No |
-| `CHROMA_PERSIST_DIRECTORY` | ChromaDB storage | `./data/chroma` | No |
 | `ALLOWED_ORIGINS` | CORS origins | `http://localhost:5173` | No |
+| `API_SECRET_KEY` | Auth for destructive endpoints | - | No |
+
+> Data storage paths have sensible defaults (`./data/`). No configuration needed.
 
 ### Frontend (.env.development)
 
