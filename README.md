@@ -12,6 +12,26 @@ A RAG (Retrieval-Augmented Generation) based AI assistant for internal business 
 
 ---
 
+## 📸 Screenshots
+
+| | |
+|:--:|:--:|
+| ![Dashboard](docs/images/dashboard.png) | ![Q&A Chat](docs/images/qa-chat.png) |
+| *Dashboard with stats and recent Q&A* | *AI-powered Q&A with source citations* |
+| ![Upload](docs/images/upload.png) | ![Knowledge Base](docs/images/knowledge-base.png) |
+| *Drag-and-drop document upload* | *Document library with search and filters* |
+
+<details>
+<summary>More screenshots</summary>
+
+![Settings](docs/images/settings.png)
+
+*Configure AI response settings and manage data*
+
+</details>
+
+---
+
 ## ✨ Features
 
 - **Document Management**: Upload and manage PDF, DOCX, TXT, and Markdown files with automatic text extraction and chunking
